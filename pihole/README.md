@@ -18,8 +18,8 @@ stub resolver on the laptop (CoreDNS, `deploy/Corefile`; unbound's
 `tcp-upstream: yes` does the same) answers the system on `127.0.0.1:53`
 and asks Pi-hole over TCP, keeping its connection open between queries.
 The router forwards nothing, the box accepts no connection from outside,
-and only a machine of your organisation's group `home` (`allow_group:
-[home]` on each service; both machines joined with `nfltr org join`, each
+and only a machine of your organisation's group `home` (`nfltr access allow home
+'pihole/*'`; both machines joined with `nfltr org join`, each
 with its own key named as it joins: `pihole`, `laptop`) opens a session.
 This runs wherever `nfltr up` runs (Linux, macOS, Windows), with no root
 beyond binding port 53.
@@ -49,7 +49,8 @@ Once, make your organisation (`nfltr org init --root file --groups home`,
 `nfltr org serve` while machines join) and join both machines to group
 `home` (`nfltr org token --name pihole --group home | nfltr org join ...`
 on the box, `--name laptop` on the laptop; docs: "Organisation
-enrolment"). On the box, beside Pi-hole: `nfltr up -c box.yaml`. On the
+enrolment"), then let group `home` use the box's services
+(`nfltr access allow home 'pihole/*'`). On the box, beside Pi-hole: `nfltr up -c box.yaml`. On the
 laptop: `nfltr up -c laptop.yaml`,
 CoreDNS with `deploy/Corefile` (`coredns -conf Corefile`; binding
 port 53 may need root), and the system's DNS server set to `127.0.0.1`

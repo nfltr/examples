@@ -26,8 +26,8 @@ nfltr up -c home.yaml
 `e2ee: false` keeps these sessions plain (the hosted relay makes a
 service that states nothing end-to-end encrypted). End-to-end encryption
 is organisation mode: enrol both machines in your organisation (`nfltr org
-join`, https://nfltr.xyz/docs), set `e2ee: true` and `allow_group:
-[<the client's group>]` on each service; the client machine's mappings and
+join`, https://nfltr.xyz/docs), set `e2ee: true` on each service and let the client's group use it with
+an access rule the root signs (`nfltr access allow <group> <machine>/<service>`); the client machine's mappings and
 dials are then end to end encrypted with no further setting (`plain: true`
 on a mapping, `NFLTR_PLAIN=1` for the dial clients, reaches a plain service
 on purpose).

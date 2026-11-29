@@ -11,7 +11,7 @@ server's loopback port (Ollama's default, `127.0.0.1:11434`) as
 `gpu/model`, end-to-end encrypted in organisation mode (the relay carries
 TLS records only): you make an organisation once (`nfltr org init`), both
 machines join it (`nfltr org join`), and the service is served only to
-machines of group `home` (`allow_group: [home]`). `nfltr up` on the laptop
+machines of group `home` (`nfltr access allow home gpu/model`). `nfltr up` on the laptop
 maps `gpu.gpu/model` (agent `gpu` on machine `gpu`) to the laptop's own
 `127.0.0.1:11434`, so any tool pointed at `http://127.0.0.1:11434/v1`
 reaches the box. Nothing on the box listens beyond loopback, nothing is

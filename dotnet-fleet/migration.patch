@@ -518,7 +518,7 @@ index 0000000..cf530d5
 +  # (b) Fleet.Session: the control plane's gRPC server on loopback port
 +  # 5000, reachable as controlplane/fleet; every agent's sidecar maps it.
 +  # Served only to the organisation's machines of group edge.
-+  fleet: { tcp: 5000, e2ee: true, allow_group: [edge] }
++  fleet: { tcp: 5000, e2ee: true }
 +connect:
 +  # (a) One local endpoint per agent the control plane calls by name
 +  # (<machine>.<agent>/<service>), each session in organisation mode.
@@ -546,7 +546,7 @@ index 0000000..2f371c9
 +  # (a) Agent.Execute: the agent's gRPC server on loopback port 50051,
 +  # reachable as edge-1.edge-1/execute. No inbound port: the sidecar dials out.
 +  # Served only to the organisation's machines of group controlplane.
-+  execute: { tcp: 50051, e2ee: true, allow_group: [controlplane] }
++  execute: { tcp: 50051, e2ee: true }
 +connect:
 +  # (b) Fleet.Session: the control plane on a local socket only this user
 +  # can open. Windows: listen: "pipe:nfltr-fleet" (named pipe, this user).

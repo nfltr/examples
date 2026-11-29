@@ -225,7 +225,7 @@ Listeners: read from `/proc/net/tcp` and `/proc/net/tcp6` of each fleet machine 
   a service's sessions are TLS 1.3 between the two sidecars that the relay
   cannot read, each side presenting the machine certificate its
   organisation issued (`nfltr org join`); the service serves only machines
-  of the groups it lists (`allow_group`). The test checks that a machine
+  an access rule the root signed lets use it (`nfltr access allow`). The test checks that a machine
   outside the group is refused (exit 10) and a plain open of an encrypted
   service is refused (exit 4). The organisation's root stays with you
   (`nfltr org init`); the relay never holds a key.
@@ -268,7 +268,7 @@ Edge agent (`with-nfltr/sidecar/edge-agent.yaml`):
 ```yaml
 agent: edge-1
 services:
-  execute: { tcp: 50051, e2ee: true, allow_group: [controlplane] }  # (a) Agent.Execute
+  execute: { tcp: 50051, e2ee: true }  # (a) Agent.Execute
 connect:
   fleet: { target: controlplane.controlplane/fleet, listen: "unix:/run/nfltr/fleet.sock" }  # (b)
 status: "unix:/run/nfltr/status.sock"
@@ -279,7 +279,7 @@ Control plane (`with-nfltr/sidecar/controlplane.yaml`):
 ```yaml
 agent: controlplane
 services:
-  fleet: { tcp: 5000, e2ee: true, allow_group: [edge] }   # (b) Fleet.Session
+  fleet: { tcp: 5000, e2ee: true }   # (b) Fleet.Session
 connect:
   edge-1: { target: edge-1.edge-1/execute, listen: "127.0.0.1:7001" }   # (a)
   edge-2: { target: edge-2.edge-2/execute, listen: "127.0.0.1:7002" }
@@ -324,9 +324,11 @@ relay cannot read, between machine certificates your organisation issued
 
    The machine's certificate and key stay in its nfltr config dir
    (`NFLTR_CONFIG`; 0600), renewed by the sidecar while it runs.
-3. Each `e2ee: true` service lists the groups that may open it
-   (`allow_group`): the agents' `execute` the group `controlplane`, the
-   control plane's `fleet` the group `edge`. A machine outside them is
+3. The organisation's access rules, signed by the root, name who may open
+   each `e2ee: true` service: the agents' `execute` the group
+   `controlplane`, the control plane's `fleet` the group `edge`
+   (`nfltr access allow group:controlplane group:edge/execute`,
+   `nfltr access allow group:edge machine:controlplane/fleet`). A machine outside them is
    refused at the handshake (`nfltr cat pipe` exit 10); `nfltr org revoke`
    cuts a machine off.
 
