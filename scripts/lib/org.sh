@@ -33,8 +33,13 @@ org_init() { # GROUPS RECOVERY_PATH
     else
         out="$(for _ in 1 2 3 4; do printf '%s\n' "${pass}"; done | org_owner script -qec "${cmd}" /dev/null 2>&1 | tr -d '\r')" || true
     fi
-    ORG_ROOT="$(printf '%s\n' "${out}" | awk '$1=="root" {print $2}')"
-    ORG_REC="$(printf '%s\n' "${out}" | awk '$1=="recovery" {print $2}')"
+    # The fingerprints: nfltr org status's root and recovery lines (org init
+    # prints none since the release that installs the daemon; status exits 1
+    # until the issuer serves, and prints them all the same).
+    out="${out}
+$(org_owner nfltr org status 2>&1)"
+    ORG_ROOT="$(printf '%s\n' "${out}" | awk '$1=="root" {print $2; exit}')"
+    ORG_REC="$(printf '%s\n' "${out}" | awk '$1=="recovery" {print $2; exit}')"
     case "${ORG_ROOT}:${ORG_REC}" in
     sha256:*:sha256:*) export ORG_ROOT ORG_REC ;;
     *) echo "org_init: nfltr org init printed no fingerprints: $(printf '%s\n' "${out}" | tail -3)" >&2; return 1 ;;
