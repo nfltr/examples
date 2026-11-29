@@ -5,5 +5,5 @@
 # pihole: nfltr org join).
 agent: pihole
 services:
-  dns: { tcp: 53, e2ee: true, allow_group: [home] }
-  web: { tcp: 80, e2ee: true, allow_group: [home] }
+  dns: { tcp: 53, e2ee: true }
+  web: { tcp: 80, e2ee: true }

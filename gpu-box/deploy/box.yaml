@@ -4,4 +4,4 @@
 # organisation's group home only (the box enrolled as gpu: nfltr org join).
 agent: gpu
 services:
-  model: { tcp: 11434, e2ee: true, allow_group: [home] }
+  model: { tcp: 11434, e2ee: true }

@@ -165,6 +165,7 @@ join() { # service name group [dir]: a token from the owner, redeemed on that ma
 }
 join box-agent pihole box && join laptop-agent laptop home || fail "nfltr org join"
 join laptop-agent eve guest eve || fail "nfltr org join (eve)"
+org_allow home "pihole/*" || fail "nfltr access allow"
 say "nfltr up on the box and on the laptop, the laptop's stub resolver"
 dc up -d box-agent laptop-agent laptop-stub >/dev/null 2>&1
 ms="$(client wait -timeout 60s)" || fail "never answered"

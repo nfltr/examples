@@ -8,7 +8,7 @@ services:
   # (b) Fleet.Session: the control plane's gRPC server on loopback port
   # 5000, reachable as controlplane/fleet; every agent's sidecar maps it.
   # Served only to the organisation's machines of group edge.
-  fleet: { tcp: 5000, e2ee: true, allow_group: [edge] }
+  fleet: { tcp: 5000, e2ee: true }
 connect:
   # (a) One local endpoint per agent the control plane calls by name
   # (<machine>.<agent>/<service>), each session in organisation mode.

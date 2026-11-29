@@ -9,7 +9,7 @@
 # it, end to end encrypted, with no account.
 agent: plant
 services:
-  ui:      { tcp: 80,   forward: "10.247.1.50:80",   e2ee: true, allow_group: [ops] }
-  sensor:  { tcp: 7,    forward: "10.247.1.50:7",    e2ee: true, allow_group: [ops] }
-  coap:    { udp: 5683, forward: "10.247.1.50:5683", e2ee: true, allow_group: [ops] }
+  ui:      { tcp: 80,   forward: "10.247.1.50:80",   e2ee: true }
+  sensor:  { tcp: 7,    forward: "10.247.1.50:7",    e2ee: true }
+  coap:    { udp: 5683, forward: "10.247.1.50:5683", e2ee: true }
   ui-link: { tcp: 80,   forward: "10.247.1.50:80",   address: true }

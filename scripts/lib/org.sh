@@ -1,9 +1,10 @@
 # scripts/lib/org.sh: an organisation for a test harness, made with the
 # shipped commands (https://nfltr.xyz/docs): the file root
 # (`nfltr org init --root file`, its passphrase random per run and typed at
-# its terminal prompts through script(1)), the issuer (`nfltr org serve`)
-# and one single-use token per machine (`nfltr org token`), redeemed by
-# `nfltr org join` on that machine.
+# its terminal prompts through script(1)), the issuer (`nfltr org serve`),
+# one single-use token per machine (`nfltr org token`), redeemed by
+# `nfltr org join` on that machine, and the access rules (`nfltr access
+# allow`, signed the same way).
 #
 # Source it, then define where the owner's nfltr runs (configured for the
 # harness's relay; stdin passed through):
@@ -13,6 +14,7 @@
 #   org_serve                       the issuer, detached (its log and pid beside
 #                                   RECOVERY_PATH: serve.log, serve.pid)
 #   org_token NAME GROUP            prints NAME's token (GROUP: comma separated)
+#   org_allow WHO WHERE/SERVICE     the access rule letting WHO use the service
 # An organisation machine's name is its account machine's name: each machine
 # that joins as NAME enrols at the relay as NAME (scripts/lib/enrol.sh), and
 # a machine reaches another machine's agent as <machine name>.<agent>/<service>.
@@ -21,18 +23,22 @@
 # script(1) is util-linux's (Debian: bsdutils; Alpine: util-linux-misc) or
 # macOS's; the owner's place must have one.
 
-ORG_ROOT="" ORG_REC="" ORG_DIR=""
+ORG_ROOT="" ORG_REC="" ORG_DIR="" ORG_PASS=""
+
+org_tty() { # N CMD: CMD at the owner's terminal (script(1)), the root's passphrase typed N times
+    local i
+    if [ "$(org_owner uname -s)" = Darwin ]; then
+        for i in $(seq "$1"); do printf '%s\n' "${ORG_PASS}"; done | org_owner script -q /dev/null sh -c "$2" 2>&1 | tr -d '\r'
+    else
+        for i in $(seq "$1"); do printf '%s\n' "${ORG_PASS}"; done | org_owner script -qec "$2" /dev/null 2>&1 | tr -d '\r'
+    fi
+}
 
 org_init() { # GROUPS RECOVERY_PATH
-    local pass out cmd
-    pass="$(openssl rand -hex 16)"
+    local out
+    ORG_PASS="$(openssl rand -hex 16)"
     ORG_DIR="$(dirname "$2")"
-    cmd="nfltr org init --root file --groups $1 --recovery-out $2"
-    if [ "$(org_owner uname -s)" = Darwin ]; then
-        out="$(for _ in 1 2 3 4; do printf '%s\n' "${pass}"; done | org_owner script -q /dev/null sh -c "${cmd}" 2>&1 | tr -d '\r')" || true
-    else
-        out="$(for _ in 1 2 3 4; do printf '%s\n' "${pass}"; done | org_owner script -qec "${cmd}" /dev/null 2>&1 | tr -d '\r')" || true
-    fi
+    out="$(org_tty 4 "nfltr org init --root file --groups $1 --recovery-out $2")" || true
     # The fingerprints: nfltr org status's root and recovery lines (org init
     # prints none since the release that installs the daemon; status exits 1
     # until the issuer serves, and prints them all the same).
@@ -43,6 +49,18 @@ $(org_owner nfltr org status 2>&1)"
     case "${ORG_ROOT}:${ORG_REC}" in
     sha256:*:sha256:*) export ORG_ROOT ORG_REC ;;
     *) echo "org_init: nfltr org init printed no fingerprints: $(printf '%s\n' "${out}" | tail -3)" >&2; return 1 ;;
+    esac
+}
+
+# org_allow WHO WHERE/SERVICE: the access rule that lets WHO use the service
+# (nfltr access allow, one root signature; the issuer must be serving). A
+# service in organisation mode admits a client only by such a rule.
+org_allow() {
+    local out
+    out="$(org_tty 1 "nfltr access allow '$1' '$2'")"
+    case "${out}" in
+    *Done.*) return 0 ;;
+    *) echo "org_allow $1 $2: $(printf '%s\n' "${out}" | tail -3)" >&2; return 1 ;;
     esac
 }
 

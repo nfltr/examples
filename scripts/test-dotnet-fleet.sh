@@ -201,7 +201,7 @@ cp "${SC}/controlplane.yaml" "${FLEET_DIR}/"
 cp "${SC}/edge-agent.yaml" "${FLEET_DIR}/edge-1.yaml"
 sed 's/edge-1/edge-2/g' "${SC}/edge-agent.yaml" >"${FLEET_DIR}/edge-2.yaml"
 # edge-3 is not on E2EE yet (controlplane.yaml maps it with plain: true).
-sed -e 's/edge-1/edge-3/g' -e 's/e2ee: true, allow_group: \[controlplane\]/e2ee: false/' "${SC}/edge-agent.yaml" >"${FLEET_DIR}/edge-3.yaml"
+sed -e 's/edge-1/edge-3/g' -e 's/e2ee: true/e2ee: false/' "${SC}/edge-agent.yaml" >"${FLEET_DIR}/edge-3.yaml"
 grep -q 'e2ee: false' "${FLEET_DIR}/edge-3.yaml" || fail "edge-3's sidecar file still has e2ee on"
 
 say "WITH NFLTR: relay (private, TLS self-signed)"
@@ -247,6 +247,7 @@ join() { # service name group: a token from the owner, redeemed on that machine 
 }
 join controlplane-sidecar controlplane controlplane && join edge-1 edge-1 edge && join edge-2-sidecar edge-2 edge &&
     join edge-3-sidecar edge-3 edge || fail "nfltr org join"
+org_allow group:edge machine:controlplane/fleet && org_allow group:controlplane group:edge/execute || fail "nfltr access allow"
 
 say "WITH NFLTR: control plane, three agents, their sidecars"
 t_up="$(now_ms)"

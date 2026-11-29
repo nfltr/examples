@@ -146,6 +146,7 @@ dc exec -T relay mkdir -p /tmp/owner &&
 org_init devices,ops,guest /tmp/owner/recovery.key || fail "nfltr org init"
 org_serve || fail "nfltr org serve"
 join gateway gw devices && join client ops ops ops && join client eve guest eve || fail "nfltr org join"
+org_allow group:ops "gw/*" || fail "nfltr access allow"
 
 say "the gateway: nfltr up -c gateway.yaml; the client: nfltr cat forward --udp for coap"
 dc up -d gateway client >/dev/null 2>&1 || fail "compose up gateway client"
