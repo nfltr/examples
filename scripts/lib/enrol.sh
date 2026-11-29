@@ -3,9 +3,11 @@
 # (`nfltr-relay machines code --data-dir D --name NAME --account admin`: the
 # machine joins the data dir's admin account, so it reaches the other test
 # machines), and the machine redeems it with `nfltr config set-relay ...
-# --code-file -` (or `config login`, `node join --enrol-code-file -`) into its
+# --code-file -` (or `config login`) into its
 # own NFLTR_CONFIG: a key made there, a certificate from the relay's machine
-# CA. The code goes through a pipe only, never argv, env or a file.
+# CA. The code goes through a pipe only, never argv, env or a file. Once the
+# relay has served, the code is a relay code (nfltr-join-v1.…: the code with
+# the relay's address); before, the bare enr_ code.
 #
 # Define where the relay's nfltr-relay runs, then call enrol:
 #   enrol_codegen() { docker exec relay nfltr-relay machines code --data-dir /var/lib/nfltr-relay "$@"; }
@@ -39,11 +41,11 @@ enrol() { # NAME CMD...
 		else
 			code="$(enrol_codegen --name "${name}" 2>/dev/null)" || code=""
 		fi
-		[[ "${code}" == enr_* ]] && break
+		[[ "${code}" == enr_* || "${code}" == nfltr-join-v1.* ]] && break
 		sleep 1
 	done
 	rm -f "${err}"
-	[[ "${code}" == enr_* ]] || { echo "enrol: no enrolment code for machine ${name}" >&2; return 1; }
+	[[ "${code}" == enr_* || "${code}" == nfltr-join-v1.* ]] || { echo "enrol: no enrolment code for machine ${name}" >&2; return 1; }
 	printf '%s\n' "${code}" | "$@" ${replace} >/dev/null || { echo "enrol: machine ${name} did not enrol" >&2; return 1; }
 }
 

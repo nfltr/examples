@@ -27,7 +27,7 @@ up`'s: it holds the links' certificate.
 
 **Why `http:` and not an end-to-end `tcp:` service**: a `tcp:` service
 would let the proxy terminate TLS with its own certificates, but every
-visitor would need `nfltr` running (a `connect:` mapping or `nfltr dial`)
+visitor would need `nfltr` running (a `connect:` mapping or `nfltr cat pipe`)
 to reach it, which is not a public entry. A TCP session also carries no
 client address, so the proxy would see every connection from `127.0.0.1`
 with no `X-Forwarded-For` (`tcp:` was not run here). With `http:` a
