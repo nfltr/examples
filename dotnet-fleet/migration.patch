@@ -94,13 +94,13 @@ index fcfc23f..87c322f 100644
  }
 diff --git a/with-nfltr/controlplane/AgentChannels.cs b/with-nfltr/controlplane/AgentChannels.cs
 new file mode 100644
-index 0000000..50322f7
+index 0000000..ae2c79d
 --- /dev/null
 +++ b/with-nfltr/controlplane/AgentChannels.cs
 @@ -0,0 +1,16 @@
 +// Optional, new with the sidecar: shape (a), a channel to one agent by
 +// name. Configuration (appsettings.json, environment):
-+//   Fleet:Agents:<name>:Mapping  the sidecar's local endpoint for <name>.<name>/execute
++//   Fleet:Agents:<name>:Mapping  the sidecar's local endpoint for <name>/execute
 +//   Fleet:Agents:<name>:Plain    true: `nfltr cat pipe --plain` (a service not end-to-end encrypted)
 +//   Fleet:Nfltr                  the nfltr binary (default: nfltr on PATH)
 +using Grpc.Core;
@@ -110,7 +110,7 @@ index 0000000..50322f7
 +    public static AgentChannel For(IConfiguration cfg) => (via, agent) => via switch
 +    {
 +        "mapping" => SidecarChannel.For(cfg[$"Fleet:Agents:{agent}:Mapping"] ?? throw new RpcException(new Status(StatusCode.NotFound, $"no mapping for {agent}"))),
-+        "dial" => DialChannel.For($"{agent}.{agent}/execute", cfg.GetValue<bool>($"Fleet:Agents:{agent}:Plain"), cfg["Fleet:Nfltr"] ?? "nfltr"),
++        "dial" => DialChannel.For($"{agent}/execute", cfg.GetValue<bool>($"Fleet:Agents:{agent}:Plain"), cfg["Fleet:Nfltr"] ?? "nfltr"),
 +        _ => throw new RpcException(new Status(StatusCode.InvalidArgument, $"via {via}: want mapping, dial or session")),
 +    };
 +}
@@ -504,7 +504,7 @@ index 0000000..204474b
 +}
 diff --git a/with-nfltr/sidecar/controlplane.yaml b/with-nfltr/sidecar/controlplane.yaml
 new file mode 100644
-index 0000000..cf530d5
+index 0000000..c265629
 --- /dev/null
 +++ b/with-nfltr/sidecar/controlplane.yaml
 @@ -0,0 +1,21 @@
@@ -531,7 +531,7 @@ index 0000000..cf530d5
 +status: "127.0.0.1:7801"
 diff --git a/with-nfltr/sidecar/edge-agent.yaml b/with-nfltr/sidecar/edge-agent.yaml
 new file mode 100644
-index 0000000..2f371c9
+index 0000000..3d659e3
 --- /dev/null
 +++ b/with-nfltr/sidecar/edge-agent.yaml
 @@ -0,0 +1,17 @@

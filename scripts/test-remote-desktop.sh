@@ -38,7 +38,7 @@ for _ in $(seq 60); do
 	sleep 1
 done
 say "B's VNC viewer at 127.0.0.1:15900"
-frame() { viewer -pass "${VNC_PASSWORD}" | tee "${T}/desktop.json" | grep -q '"Width":1024,"Height":640,"Name":"machine A","frame_bytes":2621440'; }
+frame() { viewer -pass "${VNC_PASSWORD}" | tee "${T}/desktop.json" | grep -q '"Width":1024,"Height":640,"Name":"machine A","frame_bytes":2621440' || { cat "${T}/desktop.json"; return 1; }; }
 check full-frame frame
 check wrong-password refused viewer -pass wrong
 nf1_judge

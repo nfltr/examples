@@ -123,6 +123,7 @@ refused() { ! "$@"; }
 
 nf1_judge() {
 	if grep -qv '"exit":0}' "${T}/checks.jsonl"; then
+		tail -n 20 "${T}/checks.log" >&2 # the evidence directory stays on the machine that ran it
 		fail "$(grep -cv '"exit":0}' "${T}/checks.jsonl") check(s) failed"
 	fi
 	echo "PASS: ${EX} example, $(wc -l <"${T}/checks.jsonl" | tr -d ' ') checks (evidence ${T})"
