@@ -8,6 +8,9 @@ services:
     image: ${NF1_IMAGE}
     init: true
     network_mode: service:machine-a
+    # x11vnc sent no greeting within 30 s at the container's default open-file
+    # limit, even to a viewer on A itself; at 1024 it answers at once
+    ulimits: { nofile: { soft: 1024, hard: 1024 } }
     environment: { VNC_PASSWORD: "${VNC_PASSWORD:-}" }
     command:
       - sh
