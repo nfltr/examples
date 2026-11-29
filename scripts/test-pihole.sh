@@ -178,7 +178,7 @@ cat "${T}/bench-tcp-per-query.json"
 blocking
 check "the admin page answers through the mapping" dc exec -T laptop curl -fsS -o /dev/null -m 5 http://127.0.0.1:8080/admin/login
 dial() { # extra exec flags: one nfltr cat pipe session from the laptop, stdin closed
-    dc exec -T "$@" laptop-agent /opt/ph/nfltr cat pipe pihole.pihole/dns --server 10.233.2.10:8444 --open-timeout 10s </dev/null
+    dc exec -T "$@" laptop-agent /opt/ph/nfltr cat pipe pihole/dns --server 10.233.2.10:8444 --open-timeout 10s </dev/null
 }
 check "the machine's certificate opens a session" expect 0 dial
 check "a machine without a certificate is refused" expect 2 dial -e NFLTR_CONFIG=/run/ph/none/nfltr.json

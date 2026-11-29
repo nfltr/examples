@@ -14,9 +14,9 @@ Two shapes:
 
 - **(a) control plane -> agent by name** (with nfltr): each agent serves
   `Agent.Execute(Command) returns (stream Update)` on loopback; its sidecar
-  publishes it as `<agent>/execute` (its machine named as the agent, so the
-  control plane reaches `<agent>.<agent>/execute`); the control plane calls a chosen agent
-  through a `connect:` mapping or one `nfltr cat pipe` per connection.
+  publishes it as `<agent>/execute` (its machine is named after the agent); the
+  control plane calls a chosen agent through a `connect:` mapping or one
+  `nfltr cat pipe` per connection.
 - **(b) agent-initiated session** (both): each agent opens
   `Fleet.Session(stream AgentMessage) returns (stream ControlMessage)` to the
   control plane; commands go down and progress and results come up on the

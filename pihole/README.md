@@ -10,8 +10,8 @@ from its `results.json` by `test/results.py readme`.
 `nfltr up` on the box dials out to a relay and publishes Pi-hole's DNS over
 TCP (port 53; DNS over TCP is standard, RFC 7766) and its web interface as
 `pihole/dns` and `pihole/web`, end-to-end encrypted in organisation mode.
-`nfltr up` on the laptop maps them (as `pihole.pihole/dns` and
-`pihole.pihole/web`: agent `pihole` on machine `pihole`) to
+`nfltr up` on the laptop maps them (as `pihole/dns` and
+`pihole/web`: services of machine `pihole`) to
 `127.0.0.1:5353` and `127.0.0.1:8080`. Operating systems ask their
 resolver over UDP, and nfltr's `services:` and `connect:` carry TCP, so a
 stub resolver on the laptop (CoreDNS, `deploy/Corefile`; unbound's

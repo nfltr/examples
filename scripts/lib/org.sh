@@ -17,7 +17,7 @@
 #   org_allow WHO WHERE/SERVICE     the access rule letting WHO use the service
 # An organisation machine's name is its account machine's name: each machine
 # that joins as NAME enrols at the relay as NAME (scripts/lib/enrol.sh), and
-# a machine reaches another machine's agent as <machine name>.<agent>/<service>.
+# a machine reaches another machine's service as <machine name>/<service>.
 # A machine joins with the token on stdin, never argv:
 #   org_token web db | <on the machine> nfltr org join --root "$ORG_ROOT" --recovery "$ORG_REC" --token-file -
 # script(1) is util-linux's (Debian: bsdutils; Alpine: util-linux-misc) or

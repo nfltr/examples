@@ -5,7 +5,7 @@
 # coap are end to end encrypted to the gateway (it joined the organisation
 # with nfltr org join) and served only to machines of group ops (the
 # organisation's access rule: nfltr access allow group:ops 'gw/*'), reached
-# as gw.plant/<service> (machine gw, agent plant). ui-link is the same web
+# as gw/<service> (machine gw). ui-link is the same web
 # UI under a capability address (nf1...): whoever holds the address opens
 # it, end to end encrypted, with no account.
 agent: plant

@@ -22,9 +22,9 @@ The client holds three configs: `ops` (organisation group `ops`), `eve`
 
 | Check | Exit |
 |---|---|
-| ops reaches the device's web UI by name (`nfltr cat pipe gw.plant/ui`) | 0 |
-| ops reaches the raw TCP socket (`gw.plant/sensor`) | 0 |
-| ops reaches the UDP socket through `nfltr cat forward --udp gw.plant/coap` | 0 |
+| ops reaches the device's web UI by name (`nfltr cat pipe gw/ui`) | 0 |
+| ops reaches the raw TCP socket (`gw/sensor`) | 0 |
+| ops reaches the UDP socket through `nfltr cat forward --udp gw/coap` | 0 |
 | a machine with no account reaches the web UI over the nf1 address (`--address-file`) | 0 |
 | the same machine by name, with no certificate | 2 |
 | the device's maintenance port (not a service) | 3 |

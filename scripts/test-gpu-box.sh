@@ -149,7 +149,7 @@ echo "   ready after ${ms} ms"
 client bench -n 100 >"${T}/bench.json" || fail "bench"
 cat "${T}/bench.json"
 dial() { # extra exec flags: one nfltr cat pipe session from the laptop, stdin closed
-    dc exec -T "$@" laptop-agent /opt/gb/nfltr cat pipe gpu.gpu/model --server 10.232.2.10:8444 --open-timeout 10s </dev/null
+    dc exec -T "$@" laptop-agent /opt/gb/nfltr cat pipe gpu/model --server 10.232.2.10:8444 --open-timeout 10s </dev/null
 }
 check "the machine's certificate opens a session" expect 0 dial
 check "a machine without a certificate is refused" expect 2 dial -e NFLTR_CONFIG=/run/gb/none/nfltr.json

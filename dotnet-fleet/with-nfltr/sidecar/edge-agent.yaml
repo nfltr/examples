@@ -7,11 +7,11 @@
 agent: edge-1
 services:
   # (a) Agent.Execute: the agent's gRPC server on loopback port 50051,
-  # reachable as edge-1.edge-1/execute. No inbound port: the sidecar dials out.
+  # reachable as edge-1/execute. No inbound port: the sidecar dials out.
   # Served only to the organisation's machines of group controlplane.
   execute: { tcp: 50051, e2ee: true }
 connect:
   # (b) Fleet.Session: the control plane on a local socket only this user
   # can open. Windows: listen: "pipe:nfltr-fleet" (named pipe, this user).
-  fleet: { target: controlplane.controlplane/fleet, listen: "unix:/run/nfltr/fleet.sock" }
+  fleet: { target: controlplane/fleet, listen: "unix:/run/nfltr/fleet.sock" }
 status: "unix:/run/nfltr/status.sock"

@@ -245,9 +245,9 @@ Listeners: read from `/proc/net/tcp` and `/proc/net/tcp6` of each fleet machine 
 ```
 (a) control plane -> agent, by name (with nfltr)
 
-  ControlPlane ──gRPC──▶ 127.0.0.1:7001 ─┐                  ┌─▶ edge-1.edge-1/execute ─▶ Agent.Execute
+  ControlPlane ──gRPC──▶ 127.0.0.1:7001 ─┐                  ┌─▶ edge-1/execute ────────▶ Agent.Execute
   (Agent client)         (connect: edge-1)│  sidecar ══TLS══ relay ══TLS══ sidecar   (127.0.0.1:50051)
-                  or     nfltr cat pipe edge-1.edge-1/execute ─┘   (E2EE: TLS 1.3 inside,       (agent: edge-1,
+                  or     nfltr cat pipe edge-1/execute ────────┘   (E2EE: TLS 1.3 inside,       (agent: edge-1,
                                                     org certificates, relay sees records) connects out)
 
 (b) agent -> control plane, one bidi session (app/ and with-nfltr/)
@@ -270,7 +270,7 @@ agent: edge-1
 services:
   execute: { tcp: 50051, e2ee: true }  # (a) Agent.Execute
 connect:
-  fleet: { target: controlplane.controlplane/fleet, listen: "unix:/run/nfltr/fleet.sock" }  # (b)
+  fleet: { target: controlplane/fleet, listen: "unix:/run/nfltr/fleet.sock" }  # (b)
 status: "unix:/run/nfltr/status.sock"
 ```
 
@@ -281,9 +281,9 @@ agent: controlplane
 services:
   fleet: { tcp: 5000, e2ee: true }   # (b) Fleet.Session
 connect:
-  edge-1: { target: edge-1.edge-1/execute, listen: "127.0.0.1:7001" }   # (a)
-  edge-2: { target: edge-2.edge-2/execute, listen: "127.0.0.1:7002" }
-  edge-3: { target: edge-3.edge-3/execute, listen: "127.0.0.1:7003", plain: true }  # not on E2EE yet
+  edge-1: { target: edge-1/execute, listen: "127.0.0.1:7001" }   # (a)
+  edge-2: { target: edge-2/execute, listen: "127.0.0.1:7002" }
+  edge-3: { target: edge-3/execute, listen: "127.0.0.1:7003", plain: true }  # not on E2EE yet
 status: "127.0.0.1:7801"
 ```
 
@@ -394,11 +394,9 @@ a key file of its own on each machine (see Limits).
 
 ## Limits
 
-- One name is one agent. `edge-1.edge-1/execute` (agent `edge-1` on
-  machine `edge-1`: `<machine>.<agent>/<service>`) reaches exactly one sidecar;
-  there is no spreading of calls over several agents behind one name yet.
-  A control plane picks the agent (that is what this fleet wants); a
-  load-balanced service would need a balancer behind one agent.
+- One machine name is one sidecar. `edge-1/execute` (service `execute` on
+  machine `edge-1`: `<machine>/<service>`) reaches exactly one sidecar.
+  A control plane picks the agent (that is what this fleet wants).
 - The relay authenticates the machine's certificate, not the agent. A
   machine of the account reaches every service of the account, and a session's Hello
   names an agent the control plane cannot verify from nfltr alone (no

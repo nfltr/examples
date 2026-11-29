@@ -12,11 +12,11 @@ server's loopback port (Ollama's default, `127.0.0.1:11434`) as
 TLS records only): you make an organisation once (`nfltr org init`), both
 machines join it (`nfltr org join`), and the service is served only to
 machines of group `home` (`nfltr access allow home gpu/model`). `nfltr up` on the laptop
-maps `gpu.gpu/model` (agent `gpu` on machine `gpu`) to the laptop's own
+maps `gpu/model` (service `model` on machine `gpu`) to the laptop's own
 `127.0.0.1:11434`, so any tool pointed at `http://127.0.0.1:11434/v1`
 reaches the box. Nothing on the box listens beyond loopback, nothing is
 open on the home's public address, and the router has no inbound rule.
-`nfltr cat pipe gpu.gpu/model` opens one session on stdin/stdout, without
+`nfltr cat pipe gpu/model` opens one session on stdin/stdout, without
 a mapping.
 
 | Path | What it is |

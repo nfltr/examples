@@ -80,17 +80,17 @@ recovers() { # name, then a command: retried each second for 90 s; the seconds i
 }
 cfg() { echo "NFLTR_CONFIG=/run/dg/$1/nfltr.json"; } # the client's config of that machine
 dial() { # config service: one nfltr cat pipe session from the client, stdin closed
-    dc exec -T -e "$(cfg "$1")" client timeout 30 /opt/dg/nfltr cat pipe "gw.plant/$2" --server relay:8444 --open-timeout 10s </dev/null
+    dc exec -T -e "$(cfg "$1")" client timeout 30 /opt/dg/nfltr cat pipe "gw/$2" --server relay:8444 --open-timeout 10s </dev/null
 }
-get_ui() { # config: the device's web UI through gw.plant/ui
+get_ui() { # config: the device's web UI through gw/ui
     dc exec -T -e "$(cfg "$1")" client sh -c 'set -o pipefail; printf "GET / HTTP/1.0\r\nHost: device\r\n\r\n" |
-        timeout 30 /opt/dg/nfltr cat pipe gw.plant/ui --server relay:8444 --open-timeout 10s | grep -q esp32-demo'
+        timeout 30 /opt/dg/nfltr cat pipe gw/ui --server relay:8444 --open-timeout 10s | grep -q esp32-demo'
 }
-echo_sensor() { # the device's raw TCP socket through gw.plant/sensor: one line, echoed
+echo_sensor() { # the device's raw TCP socket through gw/sensor: one line, echoed
     dc exec -T client sh -c 'set -o pipefail; echo "reading 42" |
-        timeout 30 /opt/dg/nfltr cat pipe gw.plant/sensor --server relay:8444 --open-timeout 10s | grep -qx "reading 42"'
+        timeout 30 /opt/dg/nfltr cat pipe gw/sensor --server relay:8444 --open-timeout 10s | grep -qx "reading 42"'
 }
-get_ui_address() { # config: the web UI over the nf1 address (gw.plant/ui-link)
+get_ui_address() { # config: the web UI over the nf1 address (gw/ui-link)
     dc exec -T -e "$(cfg "$1")" client sh -c 'set -o pipefail; printf "GET / HTTP/1.0\r\nHost: device\r\n\r\n" |
         timeout 30 /opt/dg/nfltr cat pipe --address-file /run/dg/ui.addr --server relay:8444 --open-timeout 10s | grep -q esp32-demo'
 }
@@ -154,7 +154,7 @@ recovers first-session get_ui ops || fail "the client never reached the device's
 ADDR="$(dc exec -T gateway head -1 /run/dg/nf1/plant.ui-link.key | tr -d '\r')"
 [[ "${ADDR}" == nf1* ]] || fail "no address for plant/ui-link"
 printf '%s\n' "${ADDR}" | dc exec -T client sh -c 'umask 077 && cat >/run/dg/ui.addr' # --address-file: never on argv
-dc exec -d -T client sh -c 'exec /opt/dg/nfltr cat forward --udp gw.plant/coap --listen udp:127.0.0.1:5683 --server relay:8444 >/tmp/udp.log 2>&1'
+dc exec -d -T client sh -c 'exec /opt/dg/nfltr cat forward --udp gw/coap --listen udp:127.0.0.1:5683 --server relay:8444 >/tmp/udp.log 2>&1'
 recovers udp-forward udp_coap || true
 
 say "checks"

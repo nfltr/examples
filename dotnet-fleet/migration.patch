@@ -521,13 +521,13 @@ index 0000000..cf530d5
 +  fleet: { tcp: 5000, e2ee: true }
 +connect:
 +  # (a) One local endpoint per agent the control plane calls by name
-+  # (<machine>.<agent>/<service>), each session in organisation mode.
++  # (<machine>/<service>), each session in organisation mode.
 +  # A large or changing fleet can use nfltr cat pipe per connection.
-+  edge-1: { target: edge-1.edge-1/execute, listen: "127.0.0.1:7001" }
-+  edge-2: { target: edge-2.edge-2/execute, listen: "127.0.0.1:7002" }
++  edge-1: { target: edge-1/execute, listen: "127.0.0.1:7001" }
++  edge-2: { target: edge-2/execute, listen: "127.0.0.1:7002" }
 +  # Not on end-to-end encryption yet (a rollout step): its agent publishes
 +  # execute with e2ee: false, so this mapping opens plain sessions.
-+  edge-3: { target: edge-3.edge-3/execute, listen: "127.0.0.1:7003", plain: true }
++  edge-3: { target: edge-3/execute, listen: "127.0.0.1:7003", plain: true }
 +status: "127.0.0.1:7801"
 diff --git a/with-nfltr/sidecar/edge-agent.yaml b/with-nfltr/sidecar/edge-agent.yaml
 new file mode 100644
@@ -544,11 +544,11 @@ index 0000000..2f371c9
 +agent: edge-1
 +services:
 +  # (a) Agent.Execute: the agent's gRPC server on loopback port 50051,
-+  # reachable as edge-1.edge-1/execute. No inbound port: the sidecar dials out.
++  # reachable as edge-1/execute. No inbound port: the sidecar dials out.
 +  # Served only to the organisation's machines of group controlplane.
 +  execute: { tcp: 50051, e2ee: true }
 +connect:
 +  # (b) Fleet.Session: the control plane on a local socket only this user
 +  # can open. Windows: listen: "pipe:nfltr-fleet" (named pipe, this user).
-+  fleet: { target: controlplane.controlplane/fleet, listen: "unix:/run/nfltr/fleet.sock" }
++  fleet: { target: controlplane/fleet, listen: "unix:/run/nfltr/fleet.sock" }
 +status: "unix:/run/nfltr/status.sock"

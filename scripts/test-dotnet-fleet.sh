@@ -270,10 +270,10 @@ cancellations 6 edge-1 edge-2 edge-3
 
 say "WITH NFLTR E2EE: a machine outside the service's groups exits 10, a plain open of an end-to-end encrypted service exits 4"
 rc=0
-dc exec -T edge-3-sidecar /opt/nfltr/nfltr cat pipe edge-1.edge-1/execute --server relay:8444 </dev/null >/dev/null 2>"${T}/other-group.err" || rc=$?
+dc exec -T edge-3-sidecar /opt/nfltr/nfltr cat pipe edge-1/execute --server relay:8444 </dev/null >/dev/null 2>"${T}/other-group.err" || rc=$?
 (( rc == 10 )) || { cat "${T}/other-group.err" >&2; fail "dial from a machine of group edge exited ${rc}, want 10"; }
 rc=0
-dc exec -T controlplane /opt/nfltr/nfltr cat pipe edge-1.edge-1/execute --plain </dev/null >/dev/null 2>"${T}/plain-open.err" || rc=$?
+dc exec -T controlplane /opt/nfltr/nfltr cat pipe edge-1/execute --plain </dev/null >/dev/null 2>"${T}/plain-open.err" || rc=$?
 (( rc == 4 )) || { cat "${T}/plain-open.err" >&2; fail "a plain dial of an e2ee service exited ${rc}, want 4"; }
 echo "another group: exit 10; plain open of an e2ee service: exit 4"
 
