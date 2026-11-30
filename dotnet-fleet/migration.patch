@@ -101,7 +101,7 @@ index 0000000..ae2c79d
 +// Optional, new with the sidecar: shape (a), a channel to one agent by
 +// name. Configuration (appsettings.json, environment):
 +//   Fleet:Agents:<name>:Mapping  the sidecar's local endpoint for <name>/execute
-+//   Fleet:Agents:<name>:Plain    true: `nfltr cat pipe --plain` (a service not end-to-end encrypted)
++//   Fleet:Agents:<name>:Plain    true: `nfltr pipe --plain` (a service not end-to-end encrypted)
 +//   Fleet:Nfltr                  the nfltr binary (default: nfltr on PATH)
 +using Grpc.Core;
 +
@@ -124,7 +124,7 @@ index 0d436f8..2ff7402 100644
 +// Control plane. Serves Fleet.Session (shape b: agents connect in through
 +// their sidecars) and dispatches commands to agents over their open
 +// sessions, or (shape a) by calling Agent.Execute on a chosen agent through
-+// a connect: mapping or an `nfltr cat pipe` child (AgentChannels.cs).
++// a connect: mapping or an `nfltr pipe` child (AgentChannels.cs).
  //
  //   ControlPlane serve      Fleet and POST /dispatch on the endpoints of
  //                           appsettings.json ("Kestrel")
@@ -283,14 +283,14 @@ index 0000000..6cf8c68
 +++ b/with-nfltr/shared/DialChannel.cs
 @@ -0,0 +1,84 @@
 +// Optional: reach an agent's service with no connect: mapping, one
-+// `nfltr cat pipe` child process per HTTP/2 connection (a large or changing fleet).
++// `nfltr pipe` child process per HTTP/2 connection (a large or changing fleet).
 +using System.Diagnostics;
 +using Grpc.Net.Client;
 +
 +static class DialChannel
 +{
 +    // Reach <agent>/<service> with no mapping configured: every HTTP/2
-+    // connection of the channel is one `nfltr cat pipe` child whose stdin/stdout
++    // connection of the channel is one `nfltr pipe` child whose stdin/stdout
 +    // are the connection. plain: a plain session (--plain), for a service not
 +    // end-to-end encrypted; otherwise an enrolled machine's sessions are in
 +    // organisation mode.
@@ -304,7 +304,7 @@ index 0000000..6cf8c68
 +    }
 +}
 +
-+// The stdin/stdout of one `nfltr cat pipe` process as a duplex stream. stderr
++// The stdin/stdout of one `nfltr pipe` process as a duplex stream. stderr
 +// is JSON lines (open, close, error) and is read so it never blocks dial.
 +// The exit code is typed: 3 not_found, 4 refused, 5 unreachable, 7 not
 +// in organisation mode, 10 e2ee_client_refused, ...
@@ -510,7 +510,7 @@ index 0000000..c265629
 @@ -0,0 +1,21 @@
 +# The control plane's sidecar: nfltr up -c controlplane.yaml
 +# Environment: NFLTR_CONFIG (the config dir holding this machine's relay
-+# certificate, from nfltr config login or set-relay --code-file -, and its
++# certificate, from nfltr login (or login --relay HOST:PORT --code-file -), and its
 +# organisation enrolment: nfltr org join as controlplane, in group
 +# controlplane; see MIGRATION.md "Organisation").
 +agent: controlplane
@@ -522,7 +522,7 @@ index 0000000..c265629
 +connect:
 +  # (a) One local endpoint per agent the control plane calls by name
 +  # (<machine>/<service>), each session in organisation mode.
-+  # A large or changing fleet can use nfltr cat pipe per connection.
++  # A large or changing fleet can use nfltr pipe per connection.
 +  edge-1: { target: edge-1/execute, listen: "127.0.0.1:7001" }
 +  edge-2: { target: edge-2/execute, listen: "127.0.0.1:7002" }
 +  # Not on end-to-end encryption yet (a rollout step): its agent publishes
@@ -538,7 +538,7 @@ index 0000000..3d659e3
 +# The sidecar of edge agent edge-1: nfltr up -c edge-agent.yaml
 +# One file per agent (provisioning writes the agent's name).
 +# Environment: NFLTR_CONFIG (the config dir holding this machine's relay
-+# certificate, from nfltr config login or set-relay --code-file -, and its
++# certificate, from nfltr login (or login --relay HOST:PORT --code-file -), and its
 +# organisation enrolment: nfltr org join as edge-1, in group edge; see
 +# MIGRATION.md "Organisation").
 +agent: edge-1

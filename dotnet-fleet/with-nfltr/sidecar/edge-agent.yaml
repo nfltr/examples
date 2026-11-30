@@ -1,7 +1,7 @@
 # The sidecar of edge agent edge-1: nfltr up -c edge-agent.yaml
 # One file per agent (provisioning writes the agent's name).
 # Environment: NFLTR_CONFIG (the config dir holding this machine's relay
-# certificate, from nfltr config login or set-relay --code-file -, and its
+# certificate, from nfltr login (or login --relay HOST:PORT --code-file -), and its
 # organisation enrolment: nfltr org join as edge-1, in group edge; see
 # MIGRATION.md "Organisation").
 agent: edge-1

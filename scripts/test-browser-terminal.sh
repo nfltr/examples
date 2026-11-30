@@ -5,7 +5,7 @@ set -euo pipefail
 # End-to-end test of browser-terminal (README.md there): a tmux session
 # on machine A behind ttyd (its own user and password, on A's loopback
 # only), served under an nf1 address; machine B, which has no account,
-# forwards it to its own 127.0.0.1:7681 with nfltr cat forward
+# forwards it to its own 127.0.0.1:7681 with nfltr forward
 # --address-file, and B's browser (test/probe: ttyd's page and websocket)
 # uses it. Machines and relay: scripts/lib/nf1.sh.
 # Judged by exit codes: ttyd answers 401 without its password and with a

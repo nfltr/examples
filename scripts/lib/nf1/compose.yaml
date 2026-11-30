@@ -2,8 +2,8 @@
 # (the stand-in for the hosted one), the only machine on both networks.
 # machine-a: the serving machine (an account); its programs run in its
 # network namespace (network_mode: service:machine-a): the service on
-# loopback, and a (nfltr cat serve, set by the example). machine-b: the
-# other machine (no account; no route to A); b is its nfltr cat forward,
+# loopback, and a (nfltr serve, set by the example). machine-b: the
+# other machine (no account; no route to A); b is its nfltr forward,
 # and the example's client runs there too.
 # NF1_IMAGE: the example's image (test/Dockerfile). NF1_BIN: the released
 # linux binaries. NF1_RUN: each machine's files (HOME, the address file).
@@ -46,11 +46,11 @@ services:
     networks: [side-b]
     volumes: ["${NF1_BIN}:/opt/nf1:ro", "${NF1_RUN}/b:/run/nf1"]
     command: [tail, -f, /dev/null]
-  a: # nfltr cat serve: the example sets command
+  a: # nfltr serve: the example sets command
     <<: *machine-a
     network_mode: service:machine-a
     volumes: ["${NF1_BIN}:/opt/nf1:ro", "${NF1_RUN}/a:/run/nf1"]
-  b: # nfltr cat forward: the example sets command
+  b: # nfltr forward: the example sets command
     <<: *machine
     network_mode: service:machine-b
     volumes: ["${NF1_BIN}:/opt/nf1:ro", "${NF1_RUN}/b:/run/nf1"]

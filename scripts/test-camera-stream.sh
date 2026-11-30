@@ -6,7 +6,7 @@ set -euo pipefail
 # machine A (MediaMTX on A's loopback, fed an H.264 test pattern by
 # ffmpeg), served under an nf1 address as agent camera-box; machine B,
 # which has no account, forwards it to its own 127.0.0.1:18554 with nfltr
-# cat forward --address-file and plays it with ffmpeg's tools over RTSP's
+# forward --address-file and plays it with ffmpeg's tools over RTSP's
 # TCP connection. Machines and relay: scripts/lib/nf1.sh.
 # Judged by exit codes: ffprobe on B reads one H.264 stream, 640x360;
 # ffmpeg on B saves a frame of it.

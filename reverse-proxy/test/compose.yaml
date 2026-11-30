@@ -87,9 +87,9 @@ services:
     volumes: ["${RP_BIN}:/opt/rp:ro", "${RP_RUN}:/run/rp", "../deploy:/opt/rp-deploy:ro", "../deploy/hosts:/etc/hosts:ro"]
     command: [/opt/rp/nfltr, up, -c, /opt/rp-deploy/nfltr.yaml]
     environment:
-      # The relay: self-hosted here; with the hosted relay `nfltr config login`
+      # The relay: self-hosted here; with the hosted relay `nfltr login`
       # sets the address and the machine's certificate instead; here the
-      # certificate comes from a single-use code (nfltr config set-relay).
+      # certificate comes from a single-use code (nfltr login --relay).
       NFLTR_SERVER: 10.234.2.10:8443
       HTTP_SERVER_ADDR: https://10.234.2.10:8444
       RPC_TLS: "true"

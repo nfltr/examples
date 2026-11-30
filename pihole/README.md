@@ -40,7 +40,7 @@ server.
 |---|---|
 | `client/` | The laptop's DNS client: `once` (an A query; exit 0 when the answer is the wanted one, 3 when it differs, 1 when none came), `wait`, `bench` (cold and cached query latency, bytes), over UDP or TCP |
 | `pihole/` | `adlists.list` and `blocklist.txt`: the test has no internet, so gravity reads a small hosts-format blocklist from a file instead of downloading one |
-| `deploy/` | `box.yaml`, `laptop.yaml` (the two `nfltr up` files), `Corefile` (the laptop's stub), `relay.env` (this test's private relay; `nfltr config login` replaces it for the hosted one), `box.env`, `laptop.env` (the config holding each machine's relay certificate, enrolled with a single-use code as `nfltr config set-relay --code-file -`, and its organisation enrolment) |
+| `deploy/` | `box.yaml`, `laptop.yaml` (the two `nfltr up` files), `Corefile` (the laptop's stub), `relay.env` (this test's private relay; `nfltr login` replaces it for the hosted one), `box.env`, `laptop.env` (the config holding each machine's relay certificate, enrolled with a single-use code as `nfltr login --relay <host:port> --code-file -`, and its organisation enrolment) |
 | `test/` | The machines (`compose.yaml`: box, router, laptop, the upstream DNS, the relay), the image, `internet.Corefile` (the upstream DNS: every name is `192.0.2.10`), `results.py` (judge, README tables) |
 
 ## Run it at home
@@ -90,7 +90,7 @@ In order: Pi-hole on the box itself (the baseline), 100 cold queries (a
 new name each, so Pi-hole asks its upstream) and 100 cached ones (one
 name) from the laptop, an ad and a tracker domain answered `0.0.0.0` and a
 normal domain answered by the upstream, Pi-hole's admin page from the
-laptop through the mapping, refusals (`nfltr cat pipe` from a machine
+laptop through the mapping, refusals (`nfltr pipe` from a machine
 without a relay certificate exits 2, from a machine not enrolled in the
 organisation 4, from one outside the group 10, the laptop 0), DNS over UDP
 and TCP to the home's public address and its ports 80 and 443 (each must

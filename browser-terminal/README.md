@@ -12,12 +12,12 @@ exit codes.
 
 ## Run it
 
-On machine A, enrolled in your account (`nfltr config login`):
+On machine A, enrolled in your account (`nfltr login`):
 
 ```console
 a$ tmux new -d -s main
 a$ ttyd -W -i 127.0.0.1 -p 7681 -c you:a-long-passphrase tmux attach -t main
-a$ nfltr cat serve terminal --forward 127.0.0.1:7681 --address --address-file terminal.addr
+a$ nfltr serve terminal --forward 127.0.0.1:7681 --address --address-file terminal.addr
 Address of you/terminal written to terminal.addr (mode 0600; anyone who has it can open the service; keep it secret)
 ```
 
@@ -28,7 +28,7 @@ encrypted message), then on B:
 
 ```console
 b$ chmod 600 terminal.addr
-b$ nfltr cat forward --address-file terminal.addr --listen 127.0.0.1:7681
+b$ nfltr forward --address-file terminal.addr --listen 127.0.0.1:7681
 ```
 
 `http://127.0.0.1:7681` in B's browser asks for ttyd's password and shows
@@ -38,7 +38,7 @@ the browser leaves the session running.
 ## Two locks, and revoking
 
 The address is never printed and never on a command line: it lives in a
-file of mode 0600 on both machines, and `nfltr cat forward` refuses one
+file of mode 0600 on both machines, and `nfltr forward` refuses one
 that others can read. Whoever holds it reaches ttyd, so ttyd's password is
 the second lock: without it the page answers 401. ttyd's password sits on
 ttyd's command line, which other users of A can read.
@@ -48,7 +48,7 @@ reaches nothing from then on, and the file holds a new one for whoever
 should still have it.
 
 ```console
-a$ nfltr cat serve terminal --forward 127.0.0.1:7681 --address --address-file terminal.addr --new-address
+a$ nfltr serve terminal --forward 127.0.0.1:7681 --address --address-file terminal.addr --new-address
 ```
 
 ## What the test checks

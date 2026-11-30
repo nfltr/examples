@@ -11,18 +11,18 @@ pattern and judges every claim below by exit codes.
 
 ## Run it
 
-On machine A, enrolled in your account (`nfltr config login`), on the
+On machine A, enrolled in your account (`nfltr login`), on the
 camera's network (here the camera at `192.168.1.50`, RTSP on port 554):
 
 ```console
-a$ nfltr cat serve camera --forward 192.168.1.50:554 --agent camera-box --address --address-file camera.addr
+a$ nfltr serve camera --forward 192.168.1.50:554 --agent camera-box --address --address-file camera.addr
 ```
 
 Copy `camera.addr` to machine B over a channel you trust, then on B:
 
 ```console
 b$ chmod 600 camera.addr
-b$ nfltr cat forward --address-file camera.addr --listen 127.0.0.1:18554
+b$ nfltr forward --address-file camera.addr --listen 127.0.0.1:18554
 b$ ffplay -rtsp_transport tcp rtsp://127.0.0.1:18554/stream
 ```
 
@@ -30,7 +30,7 @@ The player asks for the video over RTSP's TCP connection:
 `-rtsp_transport tcp` for ffmpeg's tools, "Use RTP over RTSP (TCP)" in
 VLC's preferences. The path after the port (`/stream`) and any user and
 password are the camera's own. The address lives in a file of mode 0600 on
-both machines; `nfltr cat serve ... --new-address` revokes it.
+both machines; `nfltr serve ... --new-address` revokes it.
 
 ## What the test checks
 

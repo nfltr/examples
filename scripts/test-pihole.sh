@@ -143,12 +143,12 @@ cat "${T}/bench-local.json"
 enrol_codegen() { dc exec -T relay /opt/ph/nfltr-relay machines code --data-dir /var/lib/relay "$@"; }
 setrelay() { # service machine [dir]: config /run/ph[/dir]/nfltr.json
     enrol "$2" dc run --rm -T --no-deps ${3:+-e NFLTR_CONFIG=/run/ph/$3/nfltr.json} "$1" \
-        /opt/ph/nfltr config set-relay 10.233.2.10:8443 --proxy-url https://10.233.2.10:8444 --cert-sha256 "${RELAY_PIN}" --code-file -
+        /opt/ph/nfltr login --relay 10.233.2.10:8443 --proxy-url https://10.233.2.10:8444 --cert-sha256 "${RELAY_PIN}" --code-file -
 }
 mkdir -p "${PH_PROV}/box" "${PH_PROV}/laptop/eve" "${PH_PROV}/laptop/stranger"
 setrelay box-agent pihole && setrelay laptop-agent laptop && setrelay laptop-agent eve eve && setrelay laptop-agent stranger stranger &&
     dc exec -T relay mkdir -p /tmp/owner &&
-    enrol owner dc exec -T -e NFLTR_CONFIG=/tmp/owner/nfltr.json relay /opt/ph/nfltr config set-relay 127.0.0.1:8443 \
+    enrol owner dc exec -T -e NFLTR_CONFIG=/tmp/owner/nfltr.json relay /opt/ph/nfltr login --relay 127.0.0.1:8443 \
         --proxy-url https://127.0.0.1:8444 --cert-sha256 "${RELAY_PIN}" --code-file - ||
     fail "a machine did not enrol at the relay"
 say "the owner's organisation (in the relay's container), the box and the laptop enrol"
@@ -177,8 +177,8 @@ client bench -server 127.0.0.1:5353 -net tcp -n 30 >"${T}/bench-tcp-per-query.js
 cat "${T}/bench-tcp-per-query.json"
 blocking
 check "the admin page answers through the mapping" dc exec -T laptop curl -fsS -o /dev/null -m 5 http://127.0.0.1:8080/admin/login
-dial() { # extra exec flags: one nfltr cat pipe session from the laptop, stdin closed
-    dc exec -T "$@" laptop-agent /opt/ph/nfltr cat pipe pihole/dns --server 10.233.2.10:8444 --open-timeout 10s </dev/null
+dial() { # extra exec flags: one nfltr pipe session from the laptop, stdin closed
+    dc exec -T "$@" laptop-agent /opt/ph/nfltr pipe pihole/dns --server 10.233.2.10:8444 --open-timeout 10s </dev/null
 }
 check "the machine's certificate opens a session" expect 0 dial
 check "a machine without a certificate is refused" expect 2 dial -e NFLTR_CONFIG=/run/ph/none/nfltr.json

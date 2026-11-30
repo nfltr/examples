@@ -79,22 +79,22 @@ recovers() { # name, then a command: retried each second for 90 s; the seconds i
     return 1
 }
 cfg() { echo "NFLTR_CONFIG=/run/dg/$1/nfltr.json"; } # the client's config of that machine
-dial() { # config service: one nfltr cat pipe session from the client, stdin closed
-    dc exec -T -e "$(cfg "$1")" client timeout 30 /opt/dg/nfltr cat pipe "gw/$2" --server relay:8444 --open-timeout 10s </dev/null
+dial() { # config service: one nfltr pipe session from the client, stdin closed
+    dc exec -T -e "$(cfg "$1")" client timeout 30 /opt/dg/nfltr pipe "gw/$2" --server relay:8444 --open-timeout 10s </dev/null
 }
 get_ui() { # config: the device's web UI through gw/ui
     dc exec -T -e "$(cfg "$1")" client sh -c 'set -o pipefail; printf "GET / HTTP/1.0\r\nHost: device\r\n\r\n" |
-        timeout 30 /opt/dg/nfltr cat pipe gw/ui --server relay:8444 --open-timeout 10s | grep -q esp32-demo'
+        timeout 30 /opt/dg/nfltr pipe gw/ui --server relay:8444 --open-timeout 10s | grep -q esp32-demo'
 }
 echo_sensor() { # the device's raw TCP socket through gw/sensor: one line, echoed
     dc exec -T client sh -c 'set -o pipefail; echo "reading 42" |
-        timeout 30 /opt/dg/nfltr cat pipe gw/sensor --server relay:8444 --open-timeout 10s | grep -qx "reading 42"'
+        timeout 30 /opt/dg/nfltr pipe gw/sensor --server relay:8444 --open-timeout 10s | grep -qx "reading 42"'
 }
 get_ui_address() { # config: the web UI over the nf1 address (gw/ui-link)
     dc exec -T -e "$(cfg "$1")" client sh -c 'set -o pipefail; printf "GET / HTTP/1.0\r\nHost: device\r\n\r\n" |
-        timeout 30 /opt/dg/nfltr cat pipe --address-file /run/dg/ui.addr --server relay:8444 --open-timeout 10s | grep -q esp32-demo'
+        timeout 30 /opt/dg/nfltr pipe --address-file /run/dg/ui.addr --server relay:8444 --open-timeout 10s | grep -q esp32-demo'
 }
-udp_coap() { dc exec -T client timeout 30 /opt/dg/device udp 127.0.0.1:5683 "coap-ping"; } # through cat forward --udp's listener
+udp_coap() { dc exec -T client timeout 30 /opt/dg/device udp 127.0.0.1:5683 "coap-ping"; } # through forward --udp's listener
 org_owner() { # the owner's nfltr, in the relay's container (scripts/lib/org.sh)
     dc exec -T -e PATH=/opt/dg:/usr/sbin:/usr/bin:/sbin:/bin -e NFLTR_CONFIG=/tmp/owner/nfltr.json \
         -e NFLTR_SERVER=127.0.0.1:8443 -e HTTP_SERVER_ADDR=https://127.0.0.1:8444 -e RPC_TLS=true \
@@ -105,7 +105,7 @@ org_owner() { # the owner's nfltr, in the relay's container (scripts/lib/org.sh)
 enrol_codegen() { dc exec -T relay /opt/dg/nfltr-relay machines code --data-dir /var/lib/relay "$@"; }
 setrelay() { # service machine [dir]: config /run/dg[/dir]/nfltr.json
     enrol "$2" dc run --rm -T --no-deps ${3:+-e NFLTR_CONFIG=/run/dg/$3/nfltr.json} "$1" \
-        /opt/dg/nfltr config set-relay relay:8443 --proxy-url https://relay:8444 --cert-sha256 "${RELAY_PIN}" --code-file -
+        /opt/dg/nfltr login --relay relay:8443 --proxy-url https://relay:8444 --cert-sha256 "${RELAY_PIN}" --code-file -
 }
 join() { # service name group [dir]: a token from the owner, redeemed on that machine
     org_token "$2" "$3" | dc run --rm -T --no-deps ${4:+-e NFLTR_CONFIG=/run/dg/$4/nfltr.json} "$1" \
@@ -140,7 +140,7 @@ for _ in $(seq 30); do
 done
 dc exec -T relay mkdir -p /tmp/owner &&
     dc exec -T relay cat /var/lib/relay/admin-enrol-code | dc exec -T -e NFLTR_CONFIG=/tmp/owner/nfltr.json relay \
-        /opt/dg/nfltr config set-relay 127.0.0.1:8443 --proxy-url https://127.0.0.1:8444 --cert-sha256 "${RELAY_PIN}" --code-file - >/dev/null &&
+        /opt/dg/nfltr login --relay 127.0.0.1:8443 --proxy-url https://127.0.0.1:8444 --cert-sha256 "${RELAY_PIN}" --code-file - >/dev/null &&
     setrelay gateway gw && setrelay client ops ops && setrelay client eve eve ||
     fail "a machine did not enrol at the relay"
 org_init devices,ops,guest /tmp/owner/recovery.key || fail "nfltr org init"
@@ -148,19 +148,19 @@ org_serve || fail "nfltr org serve"
 join gateway gw devices && join client ops ops ops && join client eve guest eve || fail "nfltr org join"
 org_allow group:ops "gw/*" || fail "nfltr access allow"
 
-say "the gateway: nfltr up -c gateway.yaml; the client: nfltr cat forward --udp for coap"
+say "the gateway: nfltr up -c gateway.yaml; the client: nfltr forward --udp for coap"
 dc up -d gateway client >/dev/null 2>&1 || fail "compose up gateway client"
 recovers first-session get_ui ops || fail "the client never reached the device's web UI"
 ADDR="$(dc exec -T gateway head -1 /run/dg/nf1/plant.ui-link.key | tr -d '\r')"
 [[ "${ADDR}" == nf1* ]] || fail "no address for plant/ui-link"
 printf '%s\n' "${ADDR}" | dc exec -T client sh -c 'umask 077 && cat >/run/dg/ui.addr' # --address-file: never on argv
-dc exec -d -T client sh -c 'exec /opt/dg/nfltr cat forward --udp gw/coap --listen udp:127.0.0.1:5683 --server relay:8444 >/tmp/udp.log 2>&1'
+dc exec -d -T client sh -c 'exec /opt/dg/nfltr forward --udp gw/coap --listen udp:127.0.0.1:5683 --server relay:8444 >/tmp/udp.log 2>&1'
 recovers udp-forward udp_coap || true
 
 say "checks"
 check "ops reaches the device's web UI (HTTP, port 80) by name" get_ui ops
 check "ops reaches the device's raw TCP socket (port 7)" echo_sensor
-check "ops reaches the device's UDP socket (port 5683) through cat forward --udp" udp_coap
+check "ops reaches the device's UDP socket (port 5683) through forward --udp" udp_coap
 check "a machine with no account reaches the web UI over the nf1 address" get_ui_address none
 check "the same machine by name, with no certificate, is refused" expect 2 dial none ui
 check "the device's maintenance port (23) is not published" expect 3 dial ops maint

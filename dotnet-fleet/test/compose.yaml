@@ -41,7 +41,7 @@ services:
     command: [dotnet, ControlPlane.dll, serve]
     environment:
       <<: *nfltr
-      NFLTR_SERVER: relay:8444          # nfltr cat pipe: the relay's HTTPS port
+      NFLTR_SERVER: relay:8444          # nfltr pipe: the relay's HTTPS port
       NFLTR_CONFIG: /run/fleet/controlplane/nfltr.json
       Fleet__Nfltr: /opt/nfltr/nfltr
       Fleet__Agents__edge-3__Plain: "true" # edge-3's execute is not end-to-end encrypted

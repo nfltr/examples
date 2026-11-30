@@ -35,7 +35,7 @@ FILES = {  # what each arm asks its owner to write and keep, counted
     "caddy": ["deploy/nfltr.yaml", "deploy/hosts", "deploy/caddy/Caddyfile"],
     "traefik": ["deploy/nfltr.yaml", "deploy/hosts", "deploy/traefik/traefik.yml", "deploy/traefik/dynamic/routes.yml"],
 }
-MOVING_PARTS = ["nfltr up, running (a machine certificate from nfltr config login)", "the home names in /etc/hosts",
+MOVING_PARTS = ["nfltr up, running (a machine certificate from nfltr login)", "the home names in /etc/hosts",
                 "the proxy, on loopback only"]
 def load(path, default=None):
     try:

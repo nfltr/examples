@@ -89,7 +89,7 @@ export RELAY_PIN
 # The agent's machine enrols with a single-use code into its own config
 # (HOME): a certificate from the relay's machine CA, no API key.
 enrol_codegen() { dc exec -T relay /opt/ha/nfltr-relay machines code --data-dir /var/lib/relay "$@"; }
-enrol home dc run --rm -T --no-deps agent /opt/ha/nfltr config set-relay 10.236.2.10:8443 \
+enrol home dc run --rm -T --no-deps agent /opt/ha/nfltr login --relay 10.236.2.10:8443 \
     --proxy-url https://10.236.2.10:8444 --cert-sha256 "${RELAY_PIN}" --code-file - || fail "the agent's machine did not enrol"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 7 -subj /CN=share.test \
     -addext subjectAltName=DNS:*.share.test -keyout "${HA_RUN}/agent/link.key" -out "${HA_RUN}/agent/link.crt" 2>/dev/null

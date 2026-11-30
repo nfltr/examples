@@ -33,8 +33,8 @@ move to loopback; the TLS client code goes. The diff, by file:
 | `shared/ControlPlaneChannel.cs` | deleted | +0 / −88 | +0 / −70 | the TLS client: trust of the fleet's private CA, the server-name check, HTTP/2 keepalive, connect timeout |
 | `shared/SidecarChannel.cs` | new | +49 / −0 | +43 / −0 | a channel to a sidecar endpoint: unix socket, named pipe or loopback TCP |
 | `agent/OwnedSidecar.cs` | new | +25 / −0 | +18 / −0 | the agent starts and owns its sidecar |
-| `controlplane/AgentChannels.cs` | new | +16 / −0 | +10 / −0 | (a) a channel to an agent by name: a mapping or nfltr cat pipe |
-| `shared/DialChannel.cs` | new | +84 / −0 | +64 / −0 | (a) without a mapping: one nfltr cat pipe child per connection |
+| `controlplane/AgentChannels.cs` | new | +16 / −0 | +10 / −0 | (a) a channel to an agent by name: a mapping or nfltr pipe |
+| `shared/DialChannel.cs` | new | +84 / −0 | +64 / −0 | (a) without a mapping: one nfltr pipe child per connection |
 | `shared/Job.cs` | new | +75 / −0 | +62 / −0 | Windows: owned sidecar and dial children die with the agent |
 | `agent/appsettings.json` | modified | +5 / −8 | +5 / −8 | the control plane's URL, CA, server name and keepalive become one local endpoint; the loopback Execute listener (a) |
 | `controlplane/appsettings.json` | modified | +8 / −11 | +8 / −11 | the public TLS listener, its certificate and keepalive become a loopback listener; the agents' mappings (a) |
@@ -128,7 +128,7 @@ The app code and config of the patch, verbatim (the new files are in
 +// Control plane. Serves Fleet.Session (shape b: agents connect in through
 +// their sidecars) and dispatches commands to agents over their open
 +// sessions, or (shape a) by calling Agent.Execute on a chosen agent through
-+// a connect: mapping or an `nfltr cat pipe` child (AgentChannels.cs).
++// a connect: mapping or an `nfltr pipe` child (AgentChannels.cs).
  //
  //   ControlPlane serve      Fleet and POST /dispatch on the endpoints of
  //                           appsettings.json ("Kestrel")
@@ -212,7 +212,7 @@ behind NAT); and an agent that starts and owns its sidecar
 | machine certificate from the relay on every machine (nfltr renews it) | no | yes |
 | processes on the fleet's 4 machines (apps + sidecars) | 4 + 0 | 4 + 4 |
 | what edge-2's site proxy let through: CONNECT to | `controlplane.fleet.example:8443` | `relay:8443`, `relay:8444` |
-| the control plane calls an agent by name (a) | no (UNIMPLEMENTED, checked) | yes, by mapping or `nfltr cat pipe` |
+| the control plane calls an agent by name (a) | no (UNIMPLEMENTED, checked) | yes, by mapping or `nfltr pipe` |
 | `docker compose up` to the first ok command on every agent, one run (with nfltr: the relay already up) | 3183 ms | 3596 ms |
 
 Listeners: read from `/proc/net/tcp` and `/proc/net/tcp6` of each fleet machine while it ran (with nfltr, the machines include their sidecars). The relay is not a fleet machine and is not counted: hosted, it is not the organization's to run; on the organization's own relay, it is one public endpoint for every fleet of the account.
@@ -247,7 +247,7 @@ Listeners: read from `/proc/net/tcp` and `/proc/net/tcp6` of each fleet machine 
 
   ControlPlane ──gRPC──▶ 127.0.0.1:7001 ─┐                  ┌─▶ edge-1/execute ────────▶ Agent.Execute
   (Agent client)         (connect: edge-1)│  sidecar ══TLS══ relay ══TLS══ sidecar   (127.0.0.1:50051)
-                  or     nfltr cat pipe edge-1/execute ────────┘   (E2EE: TLS 1.3 inside,       (agent: edge-1,
+                  or     nfltr pipe edge-1/execute ────────┘   (E2EE: TLS 1.3 inside,       (agent: edge-1,
                                                     org certificates, relay sees records) connects out)
 
 (b) agent -> control plane, one bidi session (app/ and with-nfltr/)
@@ -288,7 +288,7 @@ status: "127.0.0.1:7801"
 ```
 
 ```
-nfltr up -c edge-agent.yaml     # the machine's certificate from nfltr config login
+nfltr up -c edge-agent.yaml     # the machine's certificate from nfltr login
 ```
 
 Deployment, per agent: add the sidecar (a service beside the agent, or
@@ -329,7 +329,7 @@ relay cannot read, between machine certificates your organisation issued
    `controlplane`, the control plane's `fleet` the group `edge`
    (`nfltr access allow group:controlplane group:edge/execute`,
    `nfltr access allow group:edge machine:controlplane/fleet`). A machine outside them is
-   refused at the handshake (`nfltr cat pipe` exit 10); `nfltr org revoke`
+   refused at the handshake (`nfltr pipe` exit 10); `nfltr machines revoke`
    cuts a machine off.
 
 A plain open of an `e2ee: true` service is refused (exit 4), and an
@@ -405,7 +405,7 @@ a key file of its own on each machine (see Limits).
 - A machine certificate lives a day and the sidecar renews it while it
   runs; a machine off for longer joins again with a new token.
 - A static file holds one mapping per agent. A large or changing fleet
-  calls agents through `nfltr cat pipe` (one child process per connection;
+  calls agents through `nfltr pipe` (one child process per connection;
   `with-nfltr/shared/DialChannel.cs`; `--plain` for an agent not on E2EE yet).
 - Windows: the named pipe, Job Object and parent-death code compile, but
   this example's end-to-end test runs only the Linux side, in containers.

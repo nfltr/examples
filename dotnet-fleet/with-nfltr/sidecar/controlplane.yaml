@@ -1,6 +1,6 @@
 # The control plane's sidecar: nfltr up -c controlplane.yaml
 # Environment: NFLTR_CONFIG (the config dir holding this machine's relay
-# certificate, from nfltr config login or set-relay --code-file -, and its
+# certificate, from nfltr login (or login --relay HOST:PORT --code-file -), and its
 # organisation enrolment: nfltr org join as controlplane, in group
 # controlplane; see MIGRATION.md "Organisation").
 agent: controlplane
@@ -12,7 +12,7 @@ services:
 connect:
   # (a) One local endpoint per agent the control plane calls by name
   # (<machine>/<service>), each session in organisation mode.
-  # A large or changing fleet can use nfltr cat pipe per connection.
+  # A large or changing fleet can use nfltr pipe per connection.
   edge-1: { target: edge-1/execute, listen: "127.0.0.1:7001" }
   edge-2: { target: edge-2/execute, listen: "127.0.0.1:7002" }
   # Not on end-to-end encryption yet (a rollout step): its agent publishes

@@ -5,9 +5,9 @@
 # Two machines and a private relay, each a container (nf1/compose.yaml plus
 # the example's test/compose.yaml): machine A on network side-a, enrolled in
 # an account (its own, by a single-use code), runs the service on its
-# loopback only and `nfltr cat serve NAME --forward 127.0.0.1:PORT --address
+# loopback only and `nfltr serve NAME --forward 127.0.0.1:PORT --address
 # --address-file /run/nf1/NAME.addr`; machine B on network side-b, with no
-# account and no route to A, runs `nfltr cat forward --address-file ...`.
+# account and no route to A, runs `nfltr forward --address-file ...`.
 # Only the relay sits on both networks. The address goes from A's 0600 file
 # to B's through a pipe, never argv, env or a log.
 #
@@ -62,7 +62,7 @@ nf1_up() {
 	[[ "${NF1_PIN}" =~ ^[0-9a-f]{64}$ ]] || fail "no certificate fingerprint in the relay log"
 	export NF1_PIN
 	enrol_codegen() { dc exec -T relay /opt/nf1/nfltr-relay machines code --data-dir /var/lib/relay "$@"; }
-	ENROL_ACCOUNT="" enrol a dc run --rm -T --no-deps a /opt/nf1/nfltr config set-relay relay:8443 \
+	ENROL_ACCOUNT="" enrol a dc run --rm -T --no-deps a /opt/nf1/nfltr login --relay relay:8443 \
 		--proxy-url https://relay:8444 --cert-sha256 "${NF1_PIN}" --code-file - || fail "machine A did not enrol"
 }
 
@@ -73,7 +73,7 @@ nf1_serve() { # NAME: A's service (every service of the example's compose but a,
 	nf1_copy_address
 }
 
-nf1_copy_address() { # A's address file, written by nfltr cat serve (0600), into B's (0600): a pipe
+nf1_copy_address() { # A's address file, written by nfltr serve (0600), into B's (0600): a pipe
 	for _ in $(seq 60); do
 		dc exec -T a test -s "/run/nf1/${NF1_NAME}.addr" 2>/dev/null && break
 		sleep 1
@@ -98,7 +98,7 @@ nf1_new_address() { # A serves again with --new-address: a new address, the old 
 }
 
 nf1_forward() {
-	say "machine B: nfltr cat forward --address-file (no account)"
+	say "machine B: nfltr forward --address-file (no account)"
 	dc up -d --force-recreate b >/dev/null 2>&1 || fail "B's forward did not start"
 }
 

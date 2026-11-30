@@ -5,7 +5,7 @@ set -euo pipefail
 # End-to-end test of remote-desktop (README.md there): a Linux desktop
 # on machine A (Xvfb, an xterm, x11vnc on A's loopback only), served under
 # an nf1 address as agent desk; machine B, which has no account, forwards
-# it to its own 127.0.0.1:15900 with nfltr cat forward --address-file,
+# it to its own 127.0.0.1:15900 with nfltr forward --address-file,
 # where a VNC viewer (test/probe) connects. Machines and relay:
 # scripts/lib/nf1.sh.
 # Judged by exit codes: with the VNC password the viewer completes the

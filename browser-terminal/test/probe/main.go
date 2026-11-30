@@ -1,6 +1,6 @@
 // probe is the browser-terminal example's browser on machine B (README.md,
 // scripts/test-browser-terminal.sh): what a browser asks of ttyd through
-// B's nfltr cat forward. Exits 1 when a check fails.
+// B's nfltr forward. Exits 1 when a check fails.
 //
 //	probe http -url URL [-user U -pass P] -want CODE   the page's HTTP status is CODE
 //	probe type -url URL -user U -pass P -marker M      the terminal (ttyd's websocket)

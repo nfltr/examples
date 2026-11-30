@@ -5,7 +5,7 @@ set -euo pipefail
 # End-to-end test of shared-database (README.md there): Postgres on
 # machine A's loopback, served under an nf1 address as agent db-box;
 # a colleague's machine B, which has no account, forwards it to its own
-# 127.0.0.1:15432 with nfltr cat forward --address-file and runs psql.
+# 127.0.0.1:15432 with nfltr forward --address-file and runs psql.
 # Machines and relay: scripts/lib/nf1.sh.
 # Judged by exit codes: psql through the address reads the server's
 # version and a row; Postgres still refuses a wrong password.

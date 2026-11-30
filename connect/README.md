@@ -1,7 +1,7 @@
 # Connect sidecar examples
 
 Applications reaching a remote service through nfltr with no SDK: a child
-`nfltr cat pipe` process, or a local endpoint of `nfltr up`'s `connect:`
+`nfltr pipe` process, or a local endpoint of `nfltr up`'s `connect:`
 mappings. Guides (the connect sidecar, gRPC over it):
 https://nfltr.xyz/docs. There is no automated test here: run a service
 machine with `nfltr up` (below), the client machine's sidecar with
@@ -49,7 +49,7 @@ nfltr up -c app.yaml --log-format json
 ## Python (`python/`)
 
 ```
-python3 python/dial_client.py home/upper hi            # nfltr cat pipe as a subprocess
+python3 python/dial_client.py home/upper hi            # nfltr pipe as a subprocess
 python3 python/unix_client.py "$XDG_RUNTIME_DIR/nfltr/upper.sock" hi
 pip install grpcio
 python3 python/grpc_unix_client.py "unix://$XDG_RUNTIME_DIR/nfltr/grpc.sock"   # prints SERVING
@@ -69,7 +69,7 @@ dotnet run --project csharp/GrpcClient -- localhost:50051
 On Windows, map the service to a named pipe instead
 (`listen: "pipe:nfltr-grpc"`) and run
 `dotnet run --project csharp/GrpcClient -- pipe:nfltr-grpc`. DialClient
-puts `nfltr cat pipe` in a Job Object that kills it when the .NET process
+puts `nfltr pipe` in a Job Object that kills it when the .NET process
 exits, reads the session as binary streams and stderr asynchronously.
 
 A complete .NET fleet (control plane and edge agents, both gRPC call

@@ -98,7 +98,7 @@ Lines that are not blank and not only a comment, in the files the owner
 writes, and the moving parts the owner keeps running:
 
 <!-- ha:effort -->
-9 lines in `nfltr/home.yaml` (3), `ha/configuration.yaml` (6); 2 moving parts: nfltr up, running (a machine certificate from nfltr config login); Home Assistant's trusted-proxy setting.
+9 lines in `nfltr/home.yaml` (3), `ha/configuration.yaml` (6); 2 moving parts: nfltr up, running (a machine certificate from nfltr login); Home Assistant's trusted-proxy setting.
 <!-- /ha:effort -->
 
 ### Bytes

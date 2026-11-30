@@ -16,14 +16,14 @@ maps `gpu/model` (service `model` on machine `gpu`) to the laptop's own
 `127.0.0.1:11434`, so any tool pointed at `http://127.0.0.1:11434/v1`
 reaches the box. Nothing on the box listens beyond loopback, nothing is
 open on the home's public address, and the router has no inbound rule.
-`nfltr cat pipe gpu/model` opens one session on stdin/stdout, without
+`nfltr pipe gpu/model` opens one session on stdin/stdout, without
 a mapping.
 
 | Path | What it is |
 |---|---|
 | `model/` | The stand-in model server: `GET /v1/models` and `POST /v1/chat/completions` (with and without `stream`), token *i* is `w<i> `, one every 10 ms. No GPU or model needed |
 | `client/` | The laptop's client: `wait`, `bench` (completion latency, time to first token, bytes), reading `OPENAI_BASE_URL` as OpenAI tools do |
-| `deploy/` | `box.yaml`, `laptop.yaml` (the two `nfltr up` files), `relay.env` (this test's private relay; `nfltr config login` replaces it for the hosted one), `box.env`, `laptop.env` (the config holding each machine's relay certificate, enrolled with a single-use code as `nfltr config set-relay --code-file -`, and its organisation enrolment) |
+| `deploy/` | `box.yaml`, `laptop.yaml` (the two `nfltr up` files), `relay.env` (this test's private relay; `nfltr login` replaces it for the hosted one), `box.env`, `laptop.env` (the config holding each machine's relay certificate, enrolled with a single-use code as `nfltr login --relay <host:port> --code-file -`, and its organisation enrolment) |
 | `test/` | The machines (`compose.yaml`: box, router, laptop, the relay), the image, `results.py` (judge, README tables) |
 
 ## A real model
@@ -62,7 +62,7 @@ In order: the model server measured on the box itself (the baseline);
 each machine enrols at the relay and joins the organisation; `nfltr up`
 on both machines; the laptop's first answer, 100 completions and 100
 streamed answers (16 tokens each; one unmeasured call first opens the
-connection); `nfltr cat pipe` from the laptop exits 0, from a machine
+connection); `nfltr pipe` from the laptop exits 0, from a machine
 without a relay certificate 2, from a machine not enrolled in the
 organisation 4 and from one outside the group 10; `nc -z` to the home's
 public address on ports 443 and 11434 finds them closed; the listeners and

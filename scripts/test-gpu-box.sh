@@ -119,12 +119,12 @@ cat "${T}/local-bench.json"
 enrol_codegen() { dc exec -T relay /opt/gb/nfltr-relay machines code --data-dir /var/lib/relay "$@"; }
 setrelay() { # service machine [dir]: config /run/gb[/dir]/nfltr.json
     enrol "$2" dc run --rm -T --no-deps ${3:+-e NFLTR_CONFIG=/run/gb/$3/nfltr.json} "$1" \
-        /opt/gb/nfltr config set-relay 10.232.2.10:8443 --proxy-url https://10.232.2.10:8444 --cert-sha256 "${RELAY_PIN}" --code-file -
+        /opt/gb/nfltr login --relay 10.232.2.10:8443 --proxy-url https://10.232.2.10:8444 --cert-sha256 "${RELAY_PIN}" --code-file -
 }
 mkdir -p "${GB_PROV}/laptop/eve" "${GB_PROV}/laptop/stranger"
 setrelay box-agent gpu && setrelay laptop-agent laptop && setrelay laptop-agent eve eve && setrelay laptop-agent stranger stranger &&
     dc exec -T relay mkdir -p /tmp/owner &&
-    enrol owner dc exec -T -e NFLTR_CONFIG=/tmp/owner/nfltr.json relay /opt/gb/nfltr config set-relay 127.0.0.1:8443 \
+    enrol owner dc exec -T -e NFLTR_CONFIG=/tmp/owner/nfltr.json relay /opt/gb/nfltr login --relay 127.0.0.1:8443 \
         --proxy-url https://127.0.0.1:8444 --cert-sha256 "${RELAY_PIN}" --code-file - ||
     fail "a machine did not enrol at the relay"
 say "the owner's organisation (in the relay's container), the box and the laptop enrol"
@@ -148,8 +148,8 @@ ms="$(client wait -timeout 60s)" || fail "never ready"
 echo "   ready after ${ms} ms"
 client bench -n 100 >"${T}/bench.json" || fail "bench"
 cat "${T}/bench.json"
-dial() { # extra exec flags: one nfltr cat pipe session from the laptop, stdin closed
-    dc exec -T "$@" laptop-agent /opt/gb/nfltr cat pipe gpu/model --server 10.232.2.10:8444 --open-timeout 10s </dev/null
+dial() { # extra exec flags: one nfltr pipe session from the laptop, stdin closed
+    dc exec -T "$@" laptop-agent /opt/gb/nfltr pipe gpu/model --server 10.232.2.10:8444 --open-timeout 10s </dev/null
 }
 check "the machine's certificate opens a session" expect 0 dial
 check "a machine without a certificate is refused" expect 2 dial -e NFLTR_CONFIG=/run/gb/none/nfltr.json

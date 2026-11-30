@@ -10,24 +10,24 @@ standing in for a game server and judges every claim below by exit codes.
 
 ## Run it
 
-On machine A, enrolled in your account (`nfltr config login`), with the
+On machine A, enrolled in your account (`nfltr login`), with the
 server on `127.0.0.1:27015`:
 
 ```console
-a$ nfltr cat serve game --udp --forward 127.0.0.1:27015 --agent game-box --address --address-file game.addr
+a$ nfltr serve game --udp --forward 127.0.0.1:27015 --agent game-box --address --address-file game.addr
 ```
 
 Copy `game.addr` to machine B over a channel you trust, then on B:
 
 ```console
 b$ chmod 600 game.addr
-b$ nfltr cat forward --udp --address-file game.addr --listen udp:127.0.0.1:27015
+b$ nfltr forward --udp --address-file game.addr --listen udp:127.0.0.1:27015
 ```
 
 The friend's game joins the server at `127.0.0.1:27015`. A flow closes
 after it has been idle a while (`--udp-idle`, 60 s by default). A game
 server that uses TCP is served without `--udp`. The address lives in a
-file of mode 0600 on both machines; `nfltr cat serve ... --new-address`
+file of mode 0600 on both machines; `nfltr serve ... --new-address`
 revokes it.
 
 ## What the test checks
