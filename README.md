@@ -12,6 +12,7 @@ copy, with an end-to-end test that runs it in containers against the
 | [dotnet-fleet](dotnet-fleet/) | nfltr added to your own .NET 8 gRPC fleet, through the connect sidecar | `make dotnet-fleet` |
 | [gpu-box](gpu-box/) | A model server on a home GPU box, used from a laptop elsewhere | `make gpu-box` |
 | [home-assistant](home-assistant/) | Home Assistant reachable from anywhere with no inbound port | `make home-assistant` |
+| [pane-view](pane-view/) | Watch one [herdr](https://github.com/herdrdev/herdr) pane from another machine of your organisation | `make pane-view` |
 | [pihole](pihole/) | A home Pi-hole as a laptop's resolver away from home | `make pihole` |
 | [reverse-proxy](reverse-proxy/) | Caddy or Traefik serving the public through `nfltr up` | `make reverse-proxy` |
 | [connect](connect/) | Python and .NET clients of the connect sidecar | — |

@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+# Copyright 2026 The nfltr Authors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""pane-view: show a herdr pane served by `herdr terminal session control`.
+
+Watch only (the default): reads the stream on stdin and draws it; it sends nothing.
+    nfltr cat pipe desk/agent1 | pane-view
+
+Type into the pane: runs the command, draws its output and sends your keys to it.
+Ctrl-] ends the session.
+    pane-view --type -- nfltr cat pipe desk/agent1
+"""
+import base64
+import json
+import os
+import subprocess
+import sys
+import threading
+
+QUIT = b"\x1d"  # Ctrl-]
+
+
+def draw(stream, out):
+    """Write each terminal.frame's bytes to out; report terminal.closed and the end."""
+    for line in stream:
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            continue
+        if msg.get("type") == "terminal.frame":
+            out.write(base64.b64decode(msg.get("bytes", "")))
+        elif msg.get("type") == "terminal.closed":
+            out.write(b"\r\n[pane closed: %s]" % str(msg.get("reason")).encode())
+        out.flush()
+    out.write(b"\r\n[stream ended]\r\n")
+    out.flush()
+
+
+def input_line(data):
+    """One terminal.input command carrying data (the keys as typed)."""
+    return (json.dumps({"type": "terminal.input", "bytes": base64.b64encode(data).decode()}) + "\n").encode()
+
+
+def send_keys(src_fd, sink):
+    """Forward what src_fd delivers to sink as terminal.input lines, until EOF or Ctrl-]."""
+    while True:
+        data = os.read(src_fd, 1024)
+        if not data:
+            return
+        quit_at = data.find(QUIT)
+        if quit_at >= 0:
+            data = data[:quit_at]
+        if data:
+            sink.write(input_line(data))
+            sink.flush()
+        if quit_at >= 0:
+            return
+
+
+def keys(fd, proc):
+    """Send keys until EOF or Ctrl-]; then close the session's input, which ends it."""
+    try:
+        send_keys(fd, proc.stdin)
+        proc.stdin.close()
+    except (BrokenPipeError, OSError, ValueError):
+        return
+    try:  # give the session a moment to end before stopping it
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+
+
+def type_mode(cmd):
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    fd = sys.stdin.fileno()
+    saved = None
+    if os.isatty(fd):
+        import termios
+        import tty
+        saved = termios.tcgetattr(fd)
+        tty.setraw(fd)
+    threading.Thread(target=keys, args=(fd, proc), daemon=True).start()
+    try:
+        draw(proc.stdout, sys.stdout.buffer)  # returns when the session ends, from either side
+    finally:
+        if saved is not None:
+            termios.tcsetattr(fd, termios.TCSADRAIN, saved)
+    return proc.wait()
+
+
+def main(argv):
+    if argv[:1] == ["--type"]:
+        cmd = argv[2:] if argv[1:2] == ["--"] else argv[1:]
+        if not cmd:
+            sys.exit("usage: pane-view --type -- COMMAND [ARG...]")
+        return type_mode(cmd)
+    if argv:
+        sys.exit(__doc__)
+    draw(sys.stdin.buffer, sys.stdout.buffer)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
