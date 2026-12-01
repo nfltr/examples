@@ -144,7 +144,7 @@ dc exec -T relay mkdir -p /tmp/owner &&
     setrelay gateway gw && setrelay client ops ops && setrelay client eve eve ||
     fail "a machine did not enrol at the relay"
 org_init devices,ops,guest /tmp/owner/recovery.key || fail "nfltr org init"
-org_serve || fail "nfltr org serve"
+org_serve || fail "the issuer (nfltr up)"
 join gateway gw devices && join client ops ops ops && join client eve guest eve || fail "nfltr org join"
 org_allow group:ops "gw/*" || fail "nfltr access allow"
 

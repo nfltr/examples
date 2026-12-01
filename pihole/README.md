@@ -46,7 +46,7 @@ server.
 ## Run it at home
 
 Once, make your organisation (`nfltr org init --root file --groups home`,
-`nfltr org serve` while machines join) and join both machines to group
+`nfltr up` with no config file while machines join) and join both machines to group
 `home` (`nfltr org token --name pihole --group home | nfltr org join ...`
 on the box, `--name laptop` on the laptop; docs: "Organisation
 enrolment"), then let group `home` use the box's services

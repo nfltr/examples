@@ -307,7 +307,7 @@ relay cannot read, between machine certificates your organisation issued
 
    ```
    nfltr org init --root file --groups controlplane,edge --recovery-out recovery.key
-   nfltr org serve
+   nfltr up    # no config file here: it serves the issuer
    ```
 
    `init` prints the root's and the recovery key's fingerprints

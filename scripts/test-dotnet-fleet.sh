@@ -240,7 +240,7 @@ org_owner() {
         -e NFLTR_RELAY_CERT_SHA256="${RELAY_PIN}" relay "$@"
 }
 org_init controlplane,edge /tmp/owner/recovery.key || fail "nfltr org init"
-org_serve || fail "nfltr org serve"
+org_serve || fail "the issuer (nfltr up)"
 join() { # service name group: a token from the owner, redeemed on that machine (its NFLTR_CONFIG)
     org_token "$2" "$3" | dc run --rm -T --no-deps "$1" \
         /opt/nfltr/nfltr org join --root "${ORG_ROOT}" --recovery "${ORG_REC}" --token-file - >>"${T}/enrol.log" 2>&1
