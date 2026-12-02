@@ -1,7 +1,8 @@
 # Each example's end-to-end test runs against the released nfltr and
 # nfltr-relay (install.sh; NFLTR_VERSION=vX.Y.Z pins one). Needs docker,
-# openssl, python3 and Go.
-EXAMPLES := browser-terminal camera-stream device-gateway dotnet-fleet gpu-box home-assistant pane-view pihole remote-desktop reverse-proxy shared-database udp-service
+# openssl, python3 and Go; herdr-over-nfltr runs on the host instead and
+# needs perl, script(1), ssh and /usr/sbin/sshd.
+EXAMPLES := browser-terminal camera-stream device-gateway dotnet-fleet gpu-box herdr-over-nfltr home-assistant pane-view pihole remote-desktop reverse-proxy shared-database udp-service
 
 .PHONY: check build cli $(EXAMPLES)
 # check runs every example, then fails listing each one that failed.

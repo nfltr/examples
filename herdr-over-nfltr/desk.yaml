@@ -1,0 +1,11 @@
+# up file of the machine running herdr (desk): its loopback SSH server for
+# hc and herdr's SSH mode, and two herdr panes, each its own service. Every
+# watch1 draws pane1 and ignores input. Every
+# service is end-to-end encrypted, so only a machine named by a rule the
+# organisation's root signed gets in.
+agent: desk
+services:
+  ssh:   { tcp: 2222, e2ee: true }
+  pane1: { exec: [herdr, terminal, session, control, "w1:p1"], e2ee: true }
+  pane2: { exec: [herdr, terminal, session, control, "w1:p2"], e2ee: true }
+  watch1: { exec: [herdr, terminal, session, observe, "w1:p1"], e2ee: true }

@@ -1,0 +1,11 @@
+# ssh on the laptop: desk is the loopback port of `nfltr forward desk/ssh`.
+# The test fills in @PORT@ and @L@ (the laptop's directory).
+Host desk
+  HostName 127.0.0.1
+  Port @PORT@
+  HostKeyAlias desk
+  IdentityFile @L@/id_ed25519
+  IdentitiesOnly yes
+  UserKnownHostsFile @L@/known_hosts
+  StrictHostKeyChecking yes
+  BatchMode yes

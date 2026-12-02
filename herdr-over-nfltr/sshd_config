@@ -1,0 +1,19 @@
+# sshd for herdr-core (hc) and herdr's SSH mode on desk: loopback only, keys
+# only, no forwarding, no tty. nfltr up serves this port as desk/ssh.
+# The test fills in @PORT@, @S@ (its directory) and @USER@; run it as
+# /usr/sbin/sshd -f sshd_config (no root needed for your own user).
+Port @PORT@
+ListenAddress 127.0.0.1
+HostKey @S@/host_ed25519
+PidFile @S@/sshd.pid
+AuthorizedKeysFile @S@/authorized_keys
+AllowUsers @USER@
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+AllowTcpForwarding no
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+X11Forwarding no
+PermitTTY no
+ForceCommand @S@/session.sh

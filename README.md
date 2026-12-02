@@ -3,14 +3,16 @@
 # nfltr examples
 
 Working examples of [nfltr](https://nfltr.xyz): each one a setup you can
-copy, with an end-to-end test that runs it in containers against the
-**released** `nfltr` and `nfltr-relay` and judges every check by exit code.
+copy, with an end-to-end test that runs it in containers (herdr-over-nfltr:
+on the host) against the **released** `nfltr` and `nfltr-relay` and judges
+every check by exit code.
 
 | Example | What it shows | Test |
 |---|---|---|
 | [device-gateway](device-gateway/) | A small device on a LAN (no nfltr on it) reached through a gateway | `make device-gateway` |
 | [dotnet-fleet](dotnet-fleet/) | nfltr added to your own .NET 8 gRPC fleet, through the connect sidecar | `make dotnet-fleet` |
 | [gpu-box](gpu-box/) | A model server on a home GPU box, used from a laptop elsewhere | `make gpu-box` |
+| [herdr-over-nfltr](herdr-over-nfltr/) | [herdr](https://github.com/herdrdev/herdr) and herdr-core on another machine: hc over ssh through one rule, one pane per rule, revoke cuts the session | `make herdr-over-nfltr` |
 | [home-assistant](home-assistant/) | Home Assistant reachable from anywhere with no inbound port | `make home-assistant` |
 | [pane-view](pane-view/) | Watch one [herdr](https://github.com/herdrdev/herdr) pane from another machine of your organisation | `make pane-view` |
 | [pihole](pihole/) | A home Pi-hole as a laptop's resolver away from home | `make pihole` |
