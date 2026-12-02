@@ -164,10 +164,11 @@ vendor's vroot and eng, and the person ana):
   session (`nfltr pipe` exits 6) and a new one is refused.
 
 Times, Mac and Linux VM: revoking coord ended each of the three hc
-connections within 0.34 s of the command starting (Mac; on the VM within
-0.06 s, before the command returned); ana's revoke ended the vendor's pane
-session within 0.31 s (VM: 0.03 s); the `--session-timeout 8s` session
-ended 7.5 to 7.8 s after it first showed the pane.
+connections within 0.43 s of the command starting and no later than
+0.16 s after it returned (Mac; on the VM within 0.2 s, before the command
+returned); ana's revoke ended the vendor's pane session within 0.31 s
+(VM: 0.06 s); the `--session-timeout 8s` session ended 7.5 to 8.2 s after
+it first showed the pane.
 
 ## Safety
 
