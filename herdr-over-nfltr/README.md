@@ -119,11 +119,13 @@ key. It downloads the released nfltr and nfltr-relay, herdr v0.9.5
   exits 6, reset), a new one is refused, and the pane is still there;
 - every listener the test started is on loopback.
 
-It writes the times to `timings.json`. Three runs on one Mac (Apple
-silicon), relay on loopback: the rule removed ended hc's ssh connection
-within 0.19 to 0.23 s of the command returning, and the revoke ended the
-pane session within 0.02 to 0.03 s. These show the order of events on one machine,
-not an internet path: rule changes reach machines within seconds to about
+It writes the times to `timings.json`. In runs on a Mac (Apple silicon)
+and on a Linux VM, relay on loopback: removing the rule ended hc's ssh
+connection within 0.6 s of the command starting and no later than 0.12 s
+after it returned; revoking the teammate ended the pane session within
+0.3 s of the command starting and no later than 0.03 s after it returned
+(on the Linux VM both ended before the command returned). These show the
+order of events on one machine, not an internet path: rule changes reach machines within seconds to about
 30 s, and both depend on the relay delivering them.
 
 ## Safety
