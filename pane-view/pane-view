@@ -15,11 +15,11 @@
 """pane-view: show a herdr pane served by `herdr terminal session control`.
 
 Watch only (the default): reads the stream on stdin and draws it; it sends nothing.
-    nfltr cat pipe desk/agent1 | pane-view
+    nfltr pipe desk/agent1 | pane-view
 
 Type into the pane: runs the command, draws its output and sends your keys to it.
 Ctrl-] ends the session.
-    pane-view --type -- nfltr cat pipe desk/agent1
+    pane-view --type -- nfltr pipe desk/agent1
 """
 import base64
 import json
