@@ -45,6 +45,15 @@ SCRIPT = [
     'nfltr pipe desk/watch1',
     'nfltr access remove laptop desk/ssh',
     'nfltr machines revoke teammate',
+    # the guide's topologies 3, 4, 6 and 7
+    'nfltr machines revoke coord',
+    'nfltr access allow desk1 desk2/pane1',
+    'nfltr serve watch1 --agent desk-share --exec --address --address-file',
+    '--new-address',
+    'nfltr access approvers desk/pane1 ana@example.com',
+    'nfltr access request desk/pane1 --org',
+    'nfltr access approve',
+    'nfltr access revoke',
 ]
 
 

@@ -102,7 +102,7 @@ already did.
 
 `make herdr-over-nfltr` runs [scripts/test-herdr-over-nfltr.sh](../scripts/test-herdr-over-nfltr.sh)
 on one host, without containers: a relay on loopback and four machines
-(root, desk, laptop, teammate), each a directory with its own HOME and nfltr
+(root, desk, laptop, teammate; eight more for the topologies below), each a directory with its own HOME and nfltr
 key. It downloads the released nfltr and nfltr-relay, herdr v0.9.5
 (sha256 pinned) and hc 0.1.23, and judges every check by exit code:
 
@@ -127,6 +127,47 @@ after it returned; revoking the teammate ended the pane session within
 (on the Linux VM both ended before the command returned). These show the
 order of events on one machine, not an internet path: rule changes reach machines within seconds to about
 30 s, and both depend on the relay delivering them.
+
+### The guide's other topologies
+
+The same run also checks the topologies of nfltr's
+[herdr guide](https://nfltr.xyz/docs/guides/herdr#topologies) that the
+steps above do not (eight more machines: desk1..3, coord, out, and the
+vendor's vroot and eng, and the person ana):
+
+- **3, a fleet with one coordinator:** desk1..3 each run herdr and serve
+  `ssh` and panes; the root signs one rule per desk for coord; hc on coord
+  adds all three through `nfltr forward`, `hc run` works on each and
+  `hc ls` lists a job on each. `nfltr machines revoke coord` ends all three
+  hc connections and `hc run` fails on each.
+- **4, agents to agents:** a stub program ([test/stub_agent.sh](test/stub_agent.sh),
+  no real agent CLI) runs in desk2's pane1; with `nfltr access allow desk1
+  desk2/pane1`, desk1 types into it and the stub answers; desk2 has no rule
+  for desk1/pane1 and is refused (exit 10).
+- **6, outside the organisation:** desk runs
+  `nfltr serve watch1 --agent desk-share --exec --address ...` (its own
+  agent name: desk's `nfltr up` holds the agent `desk`), with
+  `--max-sessions 1` and `--session-timeout 8s`. A machine with no nfltr
+  config at all reaches it by the address and sees pane1; a second session
+  while the first is open sees nothing; the first ends at the timeout. The
+  teammate's machine, revoked above, still gets in with a copy of the
+  address: a revoke does not cover an address. Served again with
+  `--new-address`, the old address is refused and the new one works.
+- **7, a vendor in a customer's network:** a second organisation (the
+  vendor's, root on vroot) with its engineer eng. The customer's root names
+  ana (a person, signed in at a test IdP, [test/idp](test/idp)) approver of
+  desk/pane1; eng, refused before, asks with
+  `nfltr access request desk/pane1 --org <customer's id>`; ana sees the
+  request naming the vendor's organisation and approves it; eng types into
+  pane1; the customer's `nfltr access log` names the grant, ana and the
+  vendor's organisation; `nfltr access revoke <grant>` ends eng's open
+  session (`nfltr pipe` exits 6) and a new one is refused.
+
+Times, Mac and Linux VM: revoking coord ended each of the three hc
+connections within 0.34 s of the command starting (Mac; on the VM within
+0.06 s, before the command returned); ana's revoke ended the vendor's pane
+session within 0.31 s (VM: 0.03 s); the `--session-timeout 8s` session
+ended 7.5 to 7.8 s after it first showed the pane.
 
 ## Safety
 
