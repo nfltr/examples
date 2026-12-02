@@ -167,6 +167,8 @@ printf '#!/bin/sh\nexport %s PATH=%s:/usr/bin:/bin\nexec /bin/sh -c "$SSH_ORIGIN
 	"$(machenv desk)" "${BIN}" >"${S}/session.sh"
 chmod 0700 "${S}/session.sh"
 sed -e "s|@PORT@|${SSH_PORT}|; s|@S@|${S}|g; s|@USER@|$(id -un)|" "${EX}/sshd_config" >"${S}/sshd_config"
+# The test's key file may sit under /tmp (mode 1777), which StrictModes refuses.
+printf 'StrictModes no\n' >>"${S}/sshd_config"
 /usr/sbin/sshd -f "${S}/sshd_config" -E "${S}/sshd.log" || fail "sshd did not start"
 sed "s/tcp: 2222/tcp: ${SSH_PORT}/" "${EX}/desk.yaml" >"${T}/desk/up.yaml"
 bg desk desk-up.log nfltr up -c "${T}/desk/up.yaml"
