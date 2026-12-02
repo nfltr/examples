@@ -367,7 +367,8 @@ say "(d) topology 4: desk1 may reach desk2/pane1, where a stub agent runs; desk2
 mach desk2 herdr pane run w1:p1 "sh ${PROJECT_DIR}/${EX}/test/stub_agent.sh" >/dev/null || fail "herdr pane run (desk2)"
 check "(d) no rule yet: desk1 is refused desk2/pane1 (exit 10)" expect 10 to 20 mach desk1 nfltr pipe desk2/pane1 --open-timeout 10s </dev/null
 root_signs "nfltr access allow desk1 desk2/pane1" || fail "nfltr access allow desk1 desk2/pane1"
-probe desk1 "${T}/desk1/a2a" 'review-42' 'stub-agent: review-42' nfltr pipe desk2/pane1
+# (what is awaited has no space: a frame may draw a space as a cursor move)
+probe desk1 "${T}/desk1/a2a" 'review-42' 'stub-agent-review-42' nfltr pipe desk2/pane1
 check "(d) desk1 -> desk2/pane1: the stub agent in the pane answered" test -e "${T}/desk1/a2a/ready"
 check "(d) desk2 -> desk1/pane1, no rule: refused (exit 10)" expect 10 to 20 mach desk2 nfltr pipe desk1/pane1 --open-timeout 10s </dev/null
 
