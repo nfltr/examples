@@ -215,13 +215,18 @@ say "(a) root removes the laptop's rule: hc's ssh connection through nfltr is cu
 hc_ssh_pid() { ps -axo pid=,command= | grep -F "ssh -F ${T}/laptop/ssh_config desk" | grep -F connect | grep -v grep | awk '{print $1; exit}'; }
 HC_SSH="$(hc_ssh_pid)"
 [[ -n "${HC_SSH}" ]] || fail "hc holds no ssh connection to desk"
+# A watcher stamps the moment the connection's ssh process is gone (it may
+# go before the command returns): times from the command's start and return.
+(for _ in $(seq 3000); do kill -0 "${HC_SSH}" 2>/dev/null || break; sleep 0.01; done; now >"${T}/hc-ssh.end") &
+WATCH=$!
+s0="$(now)"
 root_signs "nfltr access remove laptop desk/ssh" || fail "nfltr access remove laptop desk/ssh"
-t0="$(now)"
-for _ in $(seq 3000); do kill -0 "${HC_SSH}" 2>/dev/null || break; sleep 0.01; done
-t1="$(now)"
+r0="$(now)"
+wait "${WATCH}" || true
 check "rule removed: hc's open ssh connection ended" refused kill -0 "${HC_SSH}"
-remove_ms="$(ms "${t0}" "${t1}")"
-echo "   rule removed -> hc's ssh connection gone: ${remove_ms} ms"
+t1="$(cat "${T}/hc-ssh.end")"
+remove_ms="$(ms "${s0}" "${t1}")" remove_ret_ms="$(ms "${r0}" "${t1}")"
+echo "   rule removed -> hc's ssh connection gone: ${remove_ms} ms after the command started, ${remove_ret_ms} ms after it returned"
 check "rule removed: a new ssh to desk is refused" refused dssh true
 check "rule removed: hc run --on desk fails" refused hc_run_ok
 
@@ -242,12 +247,14 @@ check "watch1 (observe): what the teammate typed did not reach pane1" sh -c "! H
 check "no rule for pane2: the teammate is refused (exit 10)" expect 10 to 20 mach teammate nfltr pipe desk/pane2 --open-timeout 10s </dev/null
 
 say "(b) root revokes the teammate's machine: the open pane session is cut"
+s0="$(now)"
 root_signs "nfltr machines revoke teammate" || fail "nfltr machines revoke teammate"
-t0="$(now)"
+r0="$(now)"
 for _ in $(seq 300); do [[ -s "${P}/exit" ]] && break; sleep 0.1; done
 check "revoked: the open pane session ended" test -s "${P}/end"
-revoke_ms="$(ms "${t0}" "$(cat "${P}/end" 2>/dev/null || now)")"
-echo "   machine revoked -> pane session ended: ${revoke_ms} ms (nfltr pipe exit $(cat "${P}/exit" 2>/dev/null))"
+t1="$(cat "${P}/end" 2>/dev/null || now)"
+revoke_ms="$(ms "${s0}" "${t1}")" revoke_ret_ms="$(ms "${r0}" "${t1}")"
+echo "   machine revoked -> pane session ended: ${revoke_ms} ms after the command started, ${revoke_ret_ms} ms after it returned (nfltr pipe exit $(cat "${P}/exit" 2>/dev/null))"
 check "revoked: the teammate's nfltr pipe exited 6 (reset)" grep -qx 6 "${P}/exit"
 check "revoked: a new session from the teammate is refused" refused to 20 mach teammate nfltr pipe desk/pane1 --open-timeout 10s </dev/null
 check "herdr's pane outlives the cut session" sh -c "HOME='${T}/desk' TMPDIR='${T}/desk/tmp' XDG_RUNTIME_DIR='${T}/desk/tmp' '${BIN}/herdr' pane list | grep -q '\"w1:p1\"'"
@@ -262,8 +269,9 @@ if command -v lsof >/dev/null; then
 	check "every listener the test started is on loopback" sh -c "! grep -v -E '^(127\\.0\\.0\\.1|\\[::1\\]):' '${T}/own-listeners.txt'"
 fi
 
-printf '{"allow_ms":%s,"rule_removed_ssh_cut_ms":%s,"machine_revoked_pane_cut_ms":%s}\n' \
-	"${allow_ms}" "${remove_ms}" "${revoke_ms}" >"${T}/timings.json"
+# *_ms: from the command's start; *_after_return_ms: from its return (negative: before it)
+printf '{"allow_ms":%s,"rule_removed_ssh_cut_ms":%s,"rule_removed_ssh_cut_after_return_ms":%s,"machine_revoked_pane_cut_ms":%s,"machine_revoked_pane_cut_after_return_ms":%s}\n' \
+	"${allow_ms}" "${remove_ms}" "${remove_ret_ms}" "${revoke_ms}" "${revoke_ret_ms}" >"${T}/timings.json"
 cat "${T}/timings.json"
 if grep -qv '"exit":0}' "${T}/checks.jsonl"; then
 	tail -n 30 "${T}/checks.log" >&2
