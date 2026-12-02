@@ -40,6 +40,12 @@ herdr_sha() {
 T="${HERDR_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/herdr.XXXXXX")}"
 mkdir -p "${T}"
 T="$(cd "${T}" && pwd -P)"
+# herdr's and hc's sockets live under each machine's HOME: a unix socket's
+# path holds at most 103 bytes, so a deep directory moves to a short one.
+if [[ -z "${HERDR_OUT:-}" && $(printf '%s' "${T}/teammate/.config/herdr/herdr-client.sock" | wc -c) -gt 100 ]]; then
+	rmdir "${T}"
+	T="$(cd "$(mktemp -d /tmp/herdr.XXXXXX)" && pwd -P)"
+fi
 BIN="${T}/bin"
 PIDS=()
 : >"${T}/checks.jsonl"
