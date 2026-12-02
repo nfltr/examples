@@ -169,7 +169,7 @@ join() { org_token "$1" "$2" | mach "$1" nfltr org join --root "${ORG_ROOT}" --r
 join desk servers && join laptop team && join teammate team || fail "nfltr org join"
 for m in desk1 desk2 desk3; do join "${m}" servers || fail "nfltr org join (${m})"; done
 join coord team || fail "nfltr org join (coord)"
-root_signs() { # CMD: an nfltr command at root's terminal, the root's passphrase typed once
+root_signs() { # CMD: one of nfltr's commands at root's terminal, the root's passphrase typed once
 	local out
 	out="$(org_tty 1 "$1")"
 	echo "${out}" >>"${T}/root-commands.log"
@@ -394,7 +394,7 @@ probe_out() { # DIR ADDRFILE: an observe session from out through the address
 	PIDS+=("$!")
 	for _ in $(seq 240); do [[ -e "$1/ready" || -e "$1/end" ]] && break; sleep 0.25; done
 }
-check "(e) out has no nfltr config (no account, no organisation)" test ! -e "${T}/out/nfltr.json"
+check "(e) out has no config file (no account, no organisation)" test ! -e "${T}/out/nfltr.json"
 probe_out "${T}/out/s1" "${T}/out/watch1.addr"
 t_open="$(now)"
 check "(e) out reaches watch1 by the address and sees pane1" test -e "${T}/out/s1/ready"
