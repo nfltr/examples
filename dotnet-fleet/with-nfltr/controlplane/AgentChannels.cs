@@ -1,7 +1,7 @@
 // Optional, new with the sidecar: shape (a), a channel to one agent by
 // name. Configuration (appsettings.json, environment):
 //   Fleet:Agents:<name>:Mapping  the sidecar's local endpoint for <name>/execute
-//   Fleet:Agents:<name>:Plain    true: `nfltr cat pipe --plain` (a service not end-to-end encrypted)
+//   Fleet:Agents:<name>:Plain    true: `nfltr pipe --plain` (a service not end-to-end encrypted)
 //   Fleet:Nfltr                  the nfltr binary (default: nfltr on PATH)
 using Grpc.Core;
 

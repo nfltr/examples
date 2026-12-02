@@ -2,8 +2,8 @@
 # enrolment code (no API key on any test machine). Sourced by bash (3.2 too). The relay mints the code
 # (`nfltr-relay machines code --data-dir D --name NAME --account admin`: the
 # machine joins the data dir's admin account, so it reaches the other test
-# machines), and the machine redeems it with `nfltr config set-relay ...
-# --code-file -` (or `config login`) into its
+# machines), and the machine redeems it with `nfltr login --relay ...
+# --code-file -` (or `login`) into its
 # own NFLTR_CONFIG: a key made there, a certificate from the relay's machine
 # CA. The code goes through a pipe only, never argv, env or a file. Once the
 # relay has served, the code is a relay code (nfltr-join-v1.…: the code with
@@ -13,13 +13,13 @@
 #   enrol_codegen() { docker exec relay nfltr-relay machines code --data-dir /var/lib/nfltr-relay "$@"; }
 #   enrol NAME CMD...    pipes NAME's code into CMD, which reads it on stdin
 # e.g.
-#   enrol hub docker exec -i hub nfltr config set-relay relay:8443 \
+#   enrol hub docker exec -i hub nfltr login --relay relay:8443 \
 #       --proxy-url https://relay:8444 --cert-sha256 "$fp" --code-file -
 # ENROL_ACCOUNT (default admin) is the account the machine joins; empty: its
 # own account. An account is its first machine: until a machine of
 # that name exists, the relay refuses codes for it, so enrol first enrols
 # CMD as that machine (its own account) and then as NAME (CMD with
-# --replace: nfltr config set-relay does not enrol over a good certificate
+# --replace: nfltr login --relay does not enrol over a good certificate
 # without it): the account's root stays in the key file, CMD ends up NAME.
 # A harness that redeems the data dir's admin-enrol-code first needs none
 # of this.

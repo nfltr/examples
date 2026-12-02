@@ -4,8 +4,8 @@ set -euo pipefail
 # ── test-udp-service.sh ─────────────────────────────────────────────
 # End-to-end test of udp-service (README.md there): a UDP service on
 # machine A's loopback (an echo server standing in for a game server),
-# served under an nf1 address (nfltr cat serve --udp --address), reached
-# from machine B, which has no account, with nfltr cat forward --udp
+# served under an nf1 address (nfltr serve --udp --address), reached
+# from machine B, which has no account, with nfltr forward --udp
 # --address-file. Machines and relay: scripts/lib/nf1.sh.
 # Judged by exit codes: three datagrams from three source ports on B
 # answered by the server on A; nothing on A's network answers B directly.

@@ -10,10 +10,10 @@ every claim below by exit codes.
 
 ## Run it
 
-On machine A, enrolled in your account (`nfltr config login`):
+On machine A, enrolled in your account (`nfltr login`):
 
 ```console
-a$ nfltr cat serve db --forward 127.0.0.1:5432 --agent db-box --address --address-file db.addr
+a$ nfltr serve db --forward 127.0.0.1:5432 --agent db-box --address --address-file db.addr
 ```
 
 `--agent db-box` gives the service its own agent name, so the machine can
@@ -22,13 +22,13 @@ a channel you trust, then on B:
 
 ```console
 b$ chmod 600 db.addr
-b$ nfltr cat forward --address-file db.addr --listen 127.0.0.1:15432
+b$ nfltr forward --address-file db.addr --listen 127.0.0.1:15432
 b$ psql -h 127.0.0.1 -p 15432 -U postgres -c "select 'hello from machine A' as greeting;"
 ```
 
 ## Postgres's own password
 
-`nfltr cat serve` on A connects to Postgres from `127.0.0.1` for every
+`nfltr serve` on A connects to Postgres from `127.0.0.1` for every
 address holder, so make Postgres ask a password of loopback TCP
 connections. The official image (and many packaged setups) trusts
 loopback by default; `postgres/pg_hba.conf` asks every TCP client for a
@@ -42,7 +42,7 @@ host    all       all   ::1/128       scram-sha-256
 
 The address then gets the colleague to Postgres's login, and Postgres's
 users tell people apart. The address lives in a file of mode 0600 on both
-machines; `nfltr cat serve ... --new-address` revokes it.
+machines; `nfltr serve ... --new-address` revokes it.
 
 ## What the test checks
 

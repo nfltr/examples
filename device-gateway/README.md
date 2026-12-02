@@ -13,7 +13,7 @@ claim below by exit codes into `results.json`.
 |---|---|
 | `device/main.go` | The device stand-in: HTTP on 80, a raw TCP socket on 7 (echo), UDP on 5683 (echo), a maintenance port on 23 that is not published. No nfltr. Also the test's UDP client (`device udp ADDR MSG`). |
 | `gateway/gateway.yaml` | The gateway's `nfltr up` config: `ui`, `sensor`, `coap` end to end encrypted for group `ops`, `ui-link` under a capability address. |
-| `gateway/relay.env` | The test's private relay; with the hosted relay, `nfltr config login` replaces it. |
+| `gateway/relay.env` | The test's private relay; with the hosted relay, `nfltr login` replaces it. |
 | `test/compose.yaml` | The machines: `device` on the LAN only, `gateway` on the LAN and outside, `relay`, `client` outside with no route to the LAN. |
 | `../scripts/test-device-gateway.sh` | The run and its checks. |
 
@@ -22,9 +22,9 @@ The client holds three configs: `ops` (organisation group `ops`), `eve`
 
 | Check | Exit |
 |---|---|
-| ops reaches the device's web UI by name (`nfltr cat pipe gw/ui`) | 0 |
+| ops reaches the device's web UI by name (`nfltr pipe gw/ui`) | 0 |
 | ops reaches the raw TCP socket (`gw/sensor`) | 0 |
-| ops reaches the UDP socket through `nfltr cat forward --udp gw/coap` | 0 |
+| ops reaches the UDP socket through `nfltr forward --udp gw/coap` | 0 |
 | a machine with no account reaches the web UI over the nf1 address (`--address-file`) | 0 |
 | the same machine by name, with no certificate | 2 |
 | the device's maintenance port (not a service) | 3 |

@@ -1,7 +1,7 @@
 // Control plane. Serves Fleet.Session (shape b: agents connect in through
 // their sidecars) and dispatches commands to agents over their open
 // sessions, or (shape a) by calling Agent.Execute on a chosen agent through
-// a connect: mapping or an `nfltr cat pipe` child (AgentChannels.cs).
+// a connect: mapping or an `nfltr pipe` child (AgentChannels.cs).
 //
 //   ControlPlane serve      Fleet and POST /dispatch on the endpoints of
 //                           appsettings.json ("Kestrel")

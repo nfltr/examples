@@ -16,7 +16,7 @@ Two shapes:
   `Agent.Execute(Command) returns (stream Update)` on loopback; its sidecar
   publishes it as `<agent>/execute` (its machine is named after the agent); the
   control plane calls a chosen agent through a `connect:` mapping or one
-  `nfltr cat pipe` per connection.
+  `nfltr pipe` per connection.
 - **(b) agent-initiated session** (both): each agent opens
   `Fleet.Session(stream AgentMessage) returns (stream ControlMessage)` to the
   control plane; commands go down and progress and results come up on the
@@ -35,7 +35,7 @@ Two shapes:
 ## Run it
 
 On machines (nfltr with the connect sidecar, each machine enrolled with
-`nfltr config login` (its machine named as its agent: a machine certificate),
+`nfltr login` (its machine named as its agent: a machine certificate),
 the .NET 8 SDK; end-to-end encryption: MIGRATION.md "Organisation"):
 
 ```
@@ -85,9 +85,9 @@ through.
    (`edge-1` owns its sidecar; `edge-2` and `edge-3` run it beside the app;
    `edge-3`'s service is not end-to-end encrypted, the others are, in
    organisation mode: a throwaway organisation, every machine joined): (a)
-   through mappings and through `nfltr cat pipe` and (b), five progress updates
+   through mappings and through `nfltr pipe` and (b), five progress updates
    each; the deadline on both shapes; `edge-1` (agent and sidecar) and
-   `edge-2`'s agent killed mid-command; `nfltr cat pipe` from a machine outside
+   `edge-2`'s agent killed mid-command; `nfltr pipe` from a machine outside
    the allowed group exits 10 and a plain open of an end-to-end encrypted
    service exits 4. Then latency.
 4. **the same results**: every agent's outcome, progress count and output
@@ -127,10 +127,10 @@ agent when end-to-end encrypted, plus a process start for `dial`.
 | (a) mapping, warm channel | plain (edge-3) | 1.84 / 6.06 |
 | (a) mapping, new connection per call | e2ee (edge-1) | 5.86 / 25.07 |
 | (a) mapping, new connection per call | plain (edge-3) | 3.79 / 15.84 |
-| (a) `nfltr cat pipe`, warm channel | e2ee (edge-1) | 1.17 / 2.77 |
-| (a) `nfltr cat pipe`, warm channel | plain (edge-3) | 1.07 / 3.28 |
-| (a) `nfltr cat pipe`, new process per call | e2ee (edge-1) | 22.72 / 39.36 |
-| (a) `nfltr cat pipe`, new process per call | plain (edge-3) | 14.04 / 23.72 |
+| (a) `nfltr pipe`, warm channel | e2ee (edge-1) | 1.17 / 2.77 |
+| (a) `nfltr pipe`, warm channel | plain (edge-3) | 1.07 / 3.28 |
+| (a) `nfltr pipe`, new process per call | e2ee (edge-1) | 22.72 / 39.36 |
+| (a) `nfltr pipe`, new process per call | plain (edge-3) | 14.04 / 23.72 |
 | (b) session, 100 progress updates back to back, direct TLS (`app/`, the baseline) | TLS to the control plane | 2.60 / 3.81 |
 | (b) session, 100 progress updates back to back | e2ee (control plane) | 1.96 / 6.56 |
 | (a) mapping, 100 progress updates back to back | e2ee (edge-1) | 1.41 / 3.26 |
@@ -162,7 +162,7 @@ diff):
 | machine certificate from the relay on every machine (nfltr renews it) | no | yes |
 | processes on the fleet's 4 machines (apps + sidecars) | 4 + 0 | 4 + 4 |
 | what edge-2's site proxy let through: CONNECT to | `controlplane.fleet.example:8443` | `relay:8443`, `relay:8444` |
-| the control plane calls an agent by name (a) | no (UNIMPLEMENTED, checked) | yes, by mapping or `nfltr cat pipe` |
+| the control plane calls an agent by name (a) | no (UNIMPLEMENTED, checked) | yes, by mapping or `nfltr pipe` |
 | `docker compose up` to the first ok command on every agent, one run (with nfltr: the relay already up) | 3183 ms | 3596 ms |
 
 Listeners: read from `/proc/net/tcp` and `/proc/net/tcp6` of each fleet machine while it ran (with nfltr, the machines include their sidecars). The relay is not a fleet machine and is not counted: hosted, it is not the organization's to run; on the organization's own relay, it is one public endpoint for every fleet of the account.

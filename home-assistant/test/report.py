@@ -22,7 +22,7 @@ README = os.path.join(EX, "README.md")
 # "Setup"); the files are counted below.
 FILES = ["nfltr/home.yaml", "ha/configuration.yaml"]
 MOVING_PARTS = [
-    "nfltr up, running (a machine certificate from nfltr config login)",
+    "nfltr up, running (a machine certificate from nfltr login)",
     "Home Assistant's trusted-proxy setting",
 ]
 

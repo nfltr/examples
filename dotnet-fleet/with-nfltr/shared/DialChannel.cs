@@ -1,12 +1,12 @@
 // Optional: reach an agent's service with no connect: mapping, one
-// `nfltr cat pipe` child process per HTTP/2 connection (a large or changing fleet).
+// `nfltr pipe` child process per HTTP/2 connection (a large or changing fleet).
 using System.Diagnostics;
 using Grpc.Net.Client;
 
 static class DialChannel
 {
     // Reach <agent>/<service> with no mapping configured: every HTTP/2
-    // connection of the channel is one `nfltr cat pipe` child whose stdin/stdout
+    // connection of the channel is one `nfltr pipe` child whose stdin/stdout
     // are the connection. plain: a plain session (--plain), for a service not
     // end-to-end encrypted; otherwise an enrolled machine's sessions are in
     // organisation mode.
@@ -20,7 +20,7 @@ static class DialChannel
     }
 }
 
-// The stdin/stdout of one `nfltr cat pipe` process as a duplex stream. stderr
+// The stdin/stdout of one `nfltr pipe` process as a duplex stream. stderr
 // is JSON lines (open, close, error) and is read so it never blocks dial.
 // The exit code is typed: 3 not_found, 4 refused, 5 unreachable, 7 not
 // in organisation mode, 10 e2ee_client_refused, ...
@@ -47,7 +47,7 @@ sealed class DialStream : Stream
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        foreach (var a in new[] { "cat", "pipe", target, "--exit-with-parent" }) psi.ArgumentList.Add(a);
+        foreach (var a in new[] { "pipe", target, "--exit-with-parent" }) psi.ArgumentList.Add(a);
         if (plain) psi.ArgumentList.Add("--plain");
         var proc = Process.Start(psi)!;
         if (OperatingSystem.IsWindows()) Job.KillOnClose(proc);

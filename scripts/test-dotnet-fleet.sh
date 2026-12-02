@@ -18,14 +18,14 @@ set -euo pipefail
 #     image is built from
 #   with-nfltr/ (test/compose.yaml), through a private relay:
 #     (a) control plane -> agent by name, through a connect: mapping and
-#         through nfltr cat pipe: three agents, five streamed progress updates each
+#         through nfltr pipe: three agents, five streamed progress updates each
 #     (b) agent-initiated Fleet.Session: commands down, updates up
 #     a 1 s deadline on a 5 s command, both shapes; every agent cancels it
 #     edge-1 (agent and the sidecar it owns) killed mid-command: (a) sees
 #     UNAVAILABLE, then ok once it is back; edge-2's agent alone killed
 #     mid-command: (b) the same
 #     E2EE in organisation mode (every machine enrolled: scripts/lib/org.sh):
-#     nfltr cat pipe from a machine outside the service's groups exits 10, a
+#     nfltr pipe from a machine outside the service's groups exits 10, a
 #     plain open of an end-to-end encrypted service exits 4
 #   edge-2 at a customer site, both stacks: its only way out is the site's
 #     HTTP proxy, which allows CONNECT to one list of addresses: no direct
@@ -222,14 +222,14 @@ export RELAY_PIN="${fp}"
 # nfltr in the relay's container.
 enrol_codegen() { dc exec -T relay /opt/nfltr/nfltr-relay machines code --data-dir /var/lib/relay "$@"; }
 setrelay() { # service machine
-    enrol "$2" dc run --rm -T --no-deps "$1" /opt/nfltr/nfltr config set-relay relay:8443 \
+    enrol "$2" dc run --rm -T --no-deps "$1" /opt/nfltr/nfltr login --relay relay:8443 \
         --proxy-url https://relay:8444 --cert-sha256 "${RELAY_PIN}" --code-file -
 }
 for m in controlplane edge-1 edge-2 edge-3; do (umask 077 && mkdir -p "${FLEET_DIR}/${m}"); done
 dc up -d site-b-proxy >/dev/null 2>&1
 setrelay controlplane-sidecar controlplane && setrelay edge-1 edge-1 && setrelay edge-2-sidecar edge-2 &&
     setrelay edge-3-sidecar edge-3 && dc exec -T relay mkdir -p /tmp/owner &&
-    enrol owner dc exec -T -e NFLTR_CONFIG=/tmp/owner/nfltr.json relay /opt/nfltr/nfltr config set-relay 127.0.0.1:8443 \
+    enrol owner dc exec -T -e NFLTR_CONFIG=/tmp/owner/nfltr.json relay /opt/nfltr/nfltr login --relay 127.0.0.1:8443 \
         --proxy-url https://127.0.0.1:8444 --cert-sha256 "${RELAY_PIN}" --code-file - ||
     fail "a machine did not enrol at the relay"
 
@@ -240,7 +240,7 @@ org_owner() {
         -e NFLTR_RELAY_CERT_SHA256="${RELAY_PIN}" relay "$@"
 }
 org_init controlplane,edge /tmp/owner/recovery.key || fail "nfltr org init"
-org_serve || fail "nfltr org serve"
+org_serve || fail "nfltr up (the issuer)"
 join() { # service name group: a token from the owner, redeemed on that machine (its NFLTR_CONFIG)
     org_token "$2" "$3" | dc run --rm -T --no-deps "$1" \
         /opt/nfltr/nfltr org join --root "${ORG_ROOT}" --recovery "${ORG_REC}" --token-file - >>"${T}/enrol.log" 2>&1
@@ -258,7 +258,7 @@ cat "${T}/ready-with-nfltr.json"
 retry 60 ctl dispatch --via mapping --agents edge-1,edge-2,edge-3 --steps 1 --step-ms 0 || fail "the agents' mappings never answered"
 say "WITH NFLTR (a) control plane -> agent by name, connect: mapping: 3 agents, 5 progress updates each"
 check a-mapping dispatch --via mapping --agents edge-1,edge-2,edge-3 --steps 5 --step-ms 100
-say "WITH NFLTR (a) the same through nfltr cat pipe (no mapping)"
+say "WITH NFLTR (a) the same through nfltr pipe (no mapping)"
 check a-dial dispatch --via dial --agents edge-1,edge-2,edge-3 --steps 5 --step-ms 100
 say "WITH NFLTR (b) agent-initiated Fleet.Session: commands down, updates up"
 check b-session dispatch --via session --agents edge-1,edge-2,edge-3 --steps 5 --step-ms 100
@@ -270,10 +270,10 @@ cancellations 6 edge-1 edge-2 edge-3
 
 say "WITH NFLTR E2EE: a machine outside the service's groups exits 10, a plain open of an end-to-end encrypted service exits 4"
 rc=0
-dc exec -T edge-3-sidecar /opt/nfltr/nfltr cat pipe edge-1/execute --server relay:8444 </dev/null >/dev/null 2>"${T}/other-group.err" || rc=$?
+dc exec -T edge-3-sidecar /opt/nfltr/nfltr pipe edge-1/execute --server relay:8444 </dev/null >/dev/null 2>"${T}/other-group.err" || rc=$?
 (( rc == 10 )) || { cat "${T}/other-group.err" >&2; fail "dial from a machine of group edge exited ${rc}, want 10"; }
 rc=0
-dc exec -T controlplane /opt/nfltr/nfltr cat pipe edge-1/execute --plain </dev/null >/dev/null 2>"${T}/plain-open.err" || rc=$?
+dc exec -T controlplane /opt/nfltr/nfltr pipe edge-1/execute --plain </dev/null >/dev/null 2>"${T}/plain-open.err" || rc=$?
 (( rc == 4 )) || { cat "${T}/plain-open.err" >&2; fail "a plain dial of an e2ee service exited ${rc}, want 4"; }
 echo "another group: exit 10; plain open of an e2ee service: exit 4"
 

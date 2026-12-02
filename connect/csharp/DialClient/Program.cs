@@ -1,4 +1,4 @@
-// One session to a remote service through `nfltr cat pipe`, from .NET.
+// One session to a remote service through `nfltr pipe`, from .NET.
 //
 //   dotnet run -- home/db [payload]
 //
@@ -22,13 +22,12 @@ var psi = new ProcessStartInfo(Environment.GetEnvironmentVariable("NFLTR") ?? "n
     RedirectStandardError = true,
     UseShellExecute = false,
 };
-psi.ArgumentList.Add("cat");
 psi.ArgumentList.Add("pipe");
 psi.ArgumentList.Add(target);
 psi.ArgumentList.Add("--exit-with-parent");
 // On a machine enrolled in an organisation (nfltr org join) the session is
 // end-to-end encrypted in organisation mode; NFLTR_PLAIN=1 opens it plain
-// on purpose (cat pipe --plain).
+// on purpose (pipe --plain).
 if (Environment.GetEnvironmentVariable("NFLTR_PLAIN") == "1")
 {
     psi.ArgumentList.Add("--plain");

@@ -10,7 +10,7 @@ option csharp_namespace = "FleetApi";
 // (a) Control plane -> agent. Each edge agent serves Agent on a loopback
 // port; its sidecar publishes that port as <agent>/execute (no inbound
 // port). The control plane reaches a chosen agent by name through a
-// connect: mapping or one `nfltr cat pipe` per connection.
+// connect: mapping or one `nfltr pipe` per connection.
 service Agent {
   rpc Execute(Command) returns (stream Update);
 }

@@ -27,7 +27,7 @@ up`'s: it holds the links' certificate.
 
 **Why `http:` and not an end-to-end `tcp:` service**: a `tcp:` service
 would let the proxy terminate TLS with its own certificates, but every
-visitor would need `nfltr` running (a `connect:` mapping or `nfltr cat pipe`)
+visitor would need `nfltr` running (a `connect:` mapping or `nfltr pipe`)
 to reach it, which is not a public entry. A TCP session also carries no
 client address, so the proxy would see every connection from `127.0.0.1`
 with no `X-Forwarded-For` (`tcp:` was not run here). With `http:` a
@@ -149,8 +149,8 @@ The same GET with forged headers (`X-Forwarded-For` and `X-Real-Ip` 203.0.113.9,
 
 | arm | lines of configuration | moving parts |
 |---|---|---|
-| caddy | 27 (`deploy/nfltr.yaml` 3, `deploy/hosts` 1, `deploy/caddy/Caddyfile` 23) | 3: nfltr up, running (a machine certificate from nfltr config login); the home names in /etc/hosts; the proxy, on loopback only |
-| traefik | 32 (`deploy/nfltr.yaml` 3, `deploy/hosts` 1, `deploy/traefik/traefik.yml` 6, `deploy/traefik/dynamic/routes.yml` 22) | 3: nfltr up, running (a machine certificate from nfltr config login); the home names in /etc/hosts; the proxy, on loopback only |
+| caddy | 27 (`deploy/nfltr.yaml` 3, `deploy/hosts` 1, `deploy/caddy/Caddyfile` 23) | 3: nfltr up, running (a machine certificate from nfltr login); the home names in /etc/hosts; the proxy, on loopback only |
+| traefik | 32 (`deploy/nfltr.yaml` 3, `deploy/hosts` 1, `deploy/traefik/traefik.yml` 6, `deploy/traefik/dynamic/routes.yml` 22) | 3: nfltr up, running (a machine certificate from nfltr login); the home names in /etc/hosts; the proxy, on loopback only |
 
 From one run (43 s wall time).
 <!-- /rp:results -->

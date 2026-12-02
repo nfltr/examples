@@ -11,19 +11,19 @@ by exit codes.
 
 ## Run it
 
-On machine A, enrolled in your account (`nfltr config login`), with a VNC
+On machine A, enrolled in your account (`nfltr login`), with a VNC
 server listening on its loopback (x11vnc with `-localhost`, or macOS Screen
 Sharing turned on in System Settings, General, Sharing):
 
 ```console
-a$ nfltr cat serve desktop --forward 127.0.0.1:5900 --address --address-file desktop.addr
+a$ nfltr serve desktop --forward 127.0.0.1:5900 --address --address-file desktop.addr
 ```
 
 Copy `desktop.addr` to machine B over a channel you trust, then on B:
 
 ```console
 b$ chmod 600 desktop.addr
-b$ nfltr cat forward --address-file desktop.addr --listen 127.0.0.1:15900
+b$ nfltr forward --address-file desktop.addr --listen 127.0.0.1:15900
 ```
 
 A VNC viewer on B connects to `127.0.0.1:15900` (on a Mac, `open
@@ -32,7 +32,7 @@ sharing). For Windows Remote Desktop, A forwards `127.0.0.1:3389` and B's
 client connects to `127.0.0.1:13389`. The VNC server still asks for its
 password (and macOS for the Mac's login): the address only gets the viewer
 to the login. The address lives in a file of mode 0600 on both machines;
-`nfltr cat serve ... --new-address` revokes it.
+`nfltr serve ... --new-address` revokes it.
 
 ## What the test checks
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One session to a remote service through `nfltr cat pipe` (stdlib only).
+"""One session to a remote service through `nfltr pipe` (stdlib only).
 
 Usage: dial_client.py <agent>/<service> [payload]
 
@@ -8,7 +8,7 @@ prints the remote's answer from stdout and each JSON event from stderr, and
 exits with dial's exit status (0 ok, 2 auth, 3 not_found, 5 unreachable,
 7 e2ee_pin_mismatch, 10 e2ee_client_refused, ...). On a machine enrolled in
 an organisation (nfltr org join) the session is end-to-end encrypted in
-organisation mode; NFLTR_PLAIN=1 opens it plain on purpose (cat pipe --plain).
+organisation mode; NFLTR_PLAIN=1 opens it plain on purpose (pipe --plain).
 """
 import json
 import os
@@ -23,7 +23,7 @@ def main() -> int:
     nfltr = os.environ.get("NFLTR", "nfltr")
     plain = os.environ.get("NFLTR_PLAIN") == "1"
     proc = subprocess.Popen(
-        [nfltr, "cat", "pipe", target, "--exit-with-parent", *(["--plain"] if plain else [])],
+        [nfltr, "pipe", target, "--exit-with-parent", *(["--plain"] if plain else [])],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         bufsize=0,  # binary, unbuffered: the session's bytes
     )

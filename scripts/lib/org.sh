@@ -1,7 +1,8 @@
 # scripts/lib/org.sh: an organisation for a test harness, made with the
 # shipped commands (https://nfltr.xyz/docs): the file root
 # (`nfltr org init --root file`, its passphrase random per run and typed at
-# its terminal prompts through script(1)), the issuer (`nfltr org serve`),
+# its terminal prompts through script(1)), the issuer (`nfltr up` with no
+# config file, on the root's machine),
 # one single-use token per machine (`nfltr org token`), redeemed by
 # `nfltr org join` on that machine, and the access rules (`nfltr access
 # allow`, signed the same way).
@@ -66,9 +67,10 @@ org_allow() {
 
 org_serve() {
     local _
-    org_owner sh -c "nfltr org serve >'${ORG_DIR}/serve.log' 2>&1 </dev/null & echo \$! >'${ORG_DIR}/serve.pid'" || return 1
+    # nfltr up with no -c and no ./nfltr.yaml serves the issuer alone.
+    org_owner sh -c "cd '${ORG_DIR}' || exit 1; nfltr up >'${ORG_DIR}/serve.log' 2>&1 </dev/null & echo \$! >'${ORG_DIR}/serve.pid'" || return 1
     for _ in $(seq 60); do
-        org_owner grep -q "serving enrolments" "${ORG_DIR}/serve.log" 2>/dev/null && return 0
+        org_owner nfltr org status >/dev/null 2>&1 && return 0
         sleep 0.5
     done
     echo "org_serve: the issuer never served: $(org_owner tail -3 "${ORG_DIR}/serve.log" 2>&1)" >&2

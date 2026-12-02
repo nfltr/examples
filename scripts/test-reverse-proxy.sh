@@ -167,7 +167,7 @@ for PROXY in ${RP_PROXIES:-caddy traefik}; do
     # config (HOME): a certificate from the relay's machine CA, no key.
     enrol_codegen() { dc exec -T relay /opt/rp/nfltr-relay machines code --data-dir /var/lib/relay "$@"; }
     rm -rf "${RP_RUN}/home" && mkdir -p "${RP_RUN}/home"
-    enrol server dc run --rm -T --no-deps agent /opt/rp/nfltr config set-relay 10.234.2.10:8443 \
+    enrol server dc run --rm -T --no-deps agent /opt/rp/nfltr login --relay 10.234.2.10:8443 \
         --proxy-url https://10.234.2.10:8444 --cert-sha256 "${RELAY_PIN}" --code-file - || fail "${ARM}: the agent's machine did not enrol"
     say "${ARM}: nfltr up (deploy/nfltr.yaml)"
     dc up -d agent >/dev/null 2>&1

@@ -1,6 +1,6 @@
 // probe is the remote-desktop example's VNC viewer on machine B (README.md,
 // scripts/test-remote-desktop.sh): the RFB handshake (RFC 6143) a viewer
-// makes through B's nfltr cat forward, with VNC authentication (section
+// makes through B's nfltr forward, with VNC authentication (section
 // 7.2.2), then the desktop's size and name from ServerInit and one full
 // framebuffer update (raw encoding). Prints one JSON line; exits 1 when the
 // server refuses the password or the handshake fails.
