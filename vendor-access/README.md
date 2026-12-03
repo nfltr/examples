@@ -41,7 +41,7 @@ printed.
 ### On nfltr.xyz
 
 The same script runs against the hosted relay. In the dashboard of one
-nfltr.xyz account (free), take four codes with Fleet > Add machine, save
+nfltr.xyz account, take four codes with Fleet > Add machine, save
 each in its own file in a directory only you can read, named
 `customer-root.code`, `site-1.code`, `vendor-root.code` and `eng-1.code`,
 then:
