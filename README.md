@@ -3,8 +3,8 @@
 # nfltr examples
 
 Working examples of [nfltr](https://nfltr.xyz): each one a setup you can
-copy, with an end-to-end test that runs it in containers (herdr-over-nfltr:
-on the host) against the **released** `nfltr` and `nfltr-relay` and judges
+copy, with an end-to-end test that runs it in containers (herdr-over-nfltr
+and vendor-access: on the host) against the **released** `nfltr` and `nfltr-relay` and judges
 every check by exit code.
 
 | Example | What it shows | Test |
@@ -17,6 +17,7 @@ every check by exit code.
 | [pane-view](pane-view/) | Watch one [herdr](https://github.com/herdrdev/herdr) pane from another machine of your organisation | `make pane-view` |
 | [pihole](pihole/) | A home Pi-hole as a laptop's resolver away from home | `make pihole` |
 | [reverse-proxy](reverse-proxy/) | Caddy or Traefik serving the public through `nfltr up` | `make reverse-proxy` |
+| [vendor-access](vendor-access/) | A vendor's engineer reaches one service on a customer's machine: two organisations, the customer approves 30 minutes, a revoke ends an open session, the customer keeps the record | `make vendor-access` |
 | [connect](connect/) | Python and .NET clients of the connect sidecar | — |
 
 ### One service for whoever holds its address

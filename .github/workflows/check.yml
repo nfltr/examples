@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [browser-terminal, camera-stream, device-gateway, dotnet-fleet, gpu-box, home-assistant, pihole, remote-desktop, reverse-proxy, shared-database, udp-service]
+        example: [browser-terminal, camera-stream, device-gateway, dotnet-fleet, gpu-box, home-assistant, pihole, remote-desktop, reverse-proxy, shared-database, udp-service, vendor-access]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
