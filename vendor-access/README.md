@@ -2,10 +2,11 @@
 
 Your product runs on a machine at your customer's site, and something on
 it needs your engineer. This example runs that visit from start to end,
-on one computer, with the released `nfltr`:
+from one computer, with the released `nfltr`:
 
-1. Two organisations, each with its own root key: the customer's and the
-   vendor's. Neither holds a key of the other.
+1. Two organisations, each with its own root key and its own relay
+   account: the customer's and the vendor's. Neither holds a key of the
+   other, and neither account sees the other's machines or people.
 2. The customer's machine `site-1` shares one service, `site-1/console`,
    a maintenance console that listens on `127.0.0.1` only. Every machine
    dials out to the relay.
@@ -19,39 +20,41 @@ on one computer, with the released `nfltr`:
 
 ## Run it
 
+On nfltr.xyz, with two accounts: the customer's and the vendor's (two
+sign-ups; each company has its own). In each account's dashboard take two
+codes with Fleet > Add machine and save each in its own file, in one
+directory only you can read: `customer-root.code` and `site-1.code` from
+the customer's account, `vendor-root.code` and `eng-1.code` from the
+vendor's. Then:
+
 ```bash
-curl -fsSL https://nfltr.xyz/install.sh | sh -s -- --with relay   # nfltr and nfltr-relay, v2.1.105 or newer
-./demo.sh
+curl -fsSL https://nfltr.xyz/install.sh | sh   # nfltr
+VENDOR_ACCESS_CODES=<that directory> ./demo.sh
 ```
 
 It takes about a minute and needs bash, python3, perl and `script(1)`.
-The relay is your own: `nfltr-relay serve` on this computer's loopback
-address, started and stopped by the script. Each of the four machines
-(`customer-root`, `site-1`, `vendor-root`, `eng-1`) is a directory with
-its own `HOME` and nfltr config inside one temp directory, which the
-script deletes when it ends; your own nfltr config is never read. Codes
-go from one process to the next through a pipe and are never printed. The
-root passphrases are random, typed by the script at the prompts and never
-printed.
+Each of the four machines (`customer-root`, `site-1`, `vendor-root`,
+`eng-1`) is a directory with its own `HOME` and nfltr config inside one
+temp directory, which the script deletes when it ends; your own nfltr
+config is never read. Codes are read from your files and never printed.
+The root passphrases are random, typed by the script at the prompts and
+never printed. The four machines stay in the two accounts afterwards:
+remove them in each dashboard.
 
 [`transcript.txt`](transcript.txt) is one run, and
 [`demo.cast`](demo.cast) the same run as a recording
 (`asciinema play demo.cast`).
 
-### On nfltr.xyz
+### On a relay of your own
 
-The same script runs against the hosted relay. In the dashboard of one
-nfltr.xyz account, take four codes with Fleet > Add machine, save
-each in its own file in a directory only you can read, named
-`customer-root.code`, `site-1.code`, `vendor-root.code` and `eng-1.code`,
-then:
+The test runs the same script against `nfltr-relay serve` on this
+computer's loopback address, started and stopped by the script, with two
+accounts on it:
 
 ```bash
-VENDOR_ACCESS_RELAY=hosted VENDOR_ACCESS_CODES=<that directory> ./demo.sh
+curl -fsSL https://nfltr.xyz/install.sh | sh -s -- --with relay   # nfltr and nfltr-relay
+VENDOR_ACCESS_RELAY=own ./demo.sh
 ```
-
-The four machines stay in the account afterwards: remove them in the
-dashboard. The test below runs the own-relay mode only.
 
 ## What each line marked ok checks
 
@@ -129,11 +132,11 @@ operating system gives any local user.
 
 ## What this example does not show
 
-- **One computer, one relay account.** Here both organisations' machines
-  enrol in one account of one relay. The relay keeps one organisation per
-  account, so the vendor's `nfltr org init` prints that its organisation
-  is not bound to the account: the vendor's own removals do not end relay
-  credentials there. The customer's side is the bound one.
+- **One relay.** Both accounts are on the same relay (nfltr.xyz, or your
+  own). What the customer's account gives a machine of the vendor's is in
+  the [organisations guide](https://nfltr.xyz/docs/guides/organisations):
+  the customer's root and revocation list, the answers to the vendor's own
+  requests, and a session only on a grant.
 - **The record is of sessions.** It names who, when, which service, the
   grant, its approver, the bytes each way and how the session ended. It
   does not hold what was typed or done inside a session.
@@ -151,7 +154,8 @@ operating system gives any local user.
 ## Test
 
 `make vendor-access` (`scripts/test-vendor-access.sh`) installs the
-latest release, runs `demo.sh`, and fails if the demo fails, prints a
+latest release, runs `demo.sh` on a relay of your own with two accounts
+(never nfltr.xyz), and fails if the demo fails, prints a
 code or a key, leaves a process or a file behind, or makes other checks
 than `transcript.txt` shows. To record both files again:
 
