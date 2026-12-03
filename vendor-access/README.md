@@ -4,6 +4,13 @@ Your product runs on a machine at your customer's site, and something on
 it needs your engineer. This example runs that visit from start to end,
 from one computer, with the released `nfltr`:
 
+> Status, 2026-12-03: two relay accounts need an `nfltr` with
+> `nfltr access request --org` and a relay that admits another account's
+> request. Neither is released yet, and `nfltr-relay serve` (the relay of
+> your own below) does not admit one yet, so this script has not run to
+> its end: `make vendor-access` fails at the engineer's request, and
+> `transcript.txt` and `demo.cast` are of the earlier one-account script.
+
 1. Two organisations, each with its own root key and its own relay
    account: the customer's and the vendor's. Neither holds a key of the
    other, and neither account sees the other's machines or people.
