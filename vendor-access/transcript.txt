@@ -1,0 +1,99 @@
+
+== the released nfltr, and the relay
+[eng-1] $ nfltr version
+    nfltr v2.1.105
+[relay] $ nfltr-relay serve --data-dir <tmp>/relay --listen 127.0.0.1 --grpc-port 0 --http-port 0 --metrics-port 0      (kept running)
+    your own relay, on this computer's loopback address only
+
+== the customer: an organisation of its own, and one machine that shares one service
+[customer-root] $ nfltr join --code-file -      (a single-use code on stdin)
+[customer-root] $ nfltr org init --root file --groups site --recovery-out <tmp>/customer-root/recovery.key      (the root passphrase typed at its prompt)
+    New passphrase of the organisation root (<tmp>/customer-root/org/root-org.key, at least 12 characters): 
+    The passphrase again: 
+    relay     bound to account m-bzsgvjsqb35qosjisyrpgabwte: a removal or revoke ends the person's relay credentials too
+    Your organisation is ready; this machine (admin) is in it, in group site.
+    The recovery key is in <tmp>/customer-root/recovery.key: move it offline now. It alone replaces the root if this machine is lost (nfltr org rotate).
+    This machine keeps it running as its service, also after a restart (nfltr daemon status). Next: nfltr machines add <name> adds a machine.
+[site-1] $ nfltr join --code-file -      (a single-use code on stdin)
+[customer-root] $ nfltr machines add site-1 --group site      (prints a single-use code)
+[site-1] $ nfltr join --code-file -      (that code on stdin)
+    enrolled as site-1 (groups site) until 2026-12-04T13:28:19Z; nfltr daemon renews it (nfltr daemon install)
+[site-1] $ cat up.yaml      (the console listens on 127.0.0.1 only)
+    agent: site-1
+    services:
+      console: { tcp: 61922, e2ee: true }
+[site-1] $ nfltr up -c up.yaml      (kept running)
+
+== the vendor: another organisation, with its own root; eng-1 is its engineer's machine
+[vendor-root] $ nfltr join --code-file -      (a single-use code on stdin)
+[vendor-root] $ nfltr org init --root file --groups support --recovery-out <tmp>/vendor-root/recovery.key      (the root passphrase typed at its prompt)
+    New passphrase of the organisation root (<tmp>/vendor-root/org/root-org.key, at least 12 characters): 
+    The passphrase again: 
+    The organisation is not bound to a relay account (HTTP 409: org_bound: one organisation per account, and an organisation in one account: this account has organisation o-4nvcat4fsoioh3wqhdjcgw7ere): its removals and revokes do not end relay credentials.
+    Your organisation is ready; this machine (vendor-root) is in it, in group support.
+    The recovery key is in <tmp>/vendor-root/recovery.key: move it offline now. It alone replaces the root if this machine is lost (nfltr org rotate).
+    This machine keeps it running as its service, also after a restart (nfltr daemon status). Next: nfltr machines add <name> adds a machine.
+[eng-1] $ nfltr join --code-file -      (a single-use code on stdin)
+[vendor-root] $ nfltr machines add eng-1 --group support      (prints a single-use code)
+[eng-1] $ nfltr join --code-file -      (that code on stdin)
+    enrolled as eng-1 (groups support) until 2026-12-04T13:28:21Z; nfltr daemon renews it (nfltr daemon install)
+   ok: two organisations: the customer's is o-4nvcat4fsoioh3wqhdjcgw7ere, the vendor's o-zccj4cqrgffrrgcgh7dozmn2ti
+
+== before any approval
+[eng-1] $ echo status | nfltr pipe site-1/console
+    end-to-end TLS with the agent failed: the server is not machine site-1 of the organisation: x509: certificate is valid for site-1.o-4nvcat4fsoioh3wqhdjcgw7ere.internal, not site-1.o-zccj4cqrgffrrgcgh7dozmn2ti.internal
+   ok: with no grant, the engineer's session is refused (rows 4, 21)
+
+== the customer's root says who approves this service, the engineer asks, the customer approves
+[customer-root] $ nfltr access approvers site-1/console owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal      (the root passphrase typed at its prompt)
+    Let owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal approve requests for site-1/console? Passphrase: 
+    Done: site-1/console approved by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal. Machines learn it within 30 seconds, within 10 minutes if the relay withholds the push, and within 1 hour if a relay replays an older status (clients from v2.1.104; earlier clients up to 24 hours).
+[eng-1] $ nfltr access request site-1/console --org o-4nvcat4fsoioh3wqhdjcgw7ere --for 30m --reason TICKET-4821
+    request r-fu1usmbxgTZH6SOp: site-1/console of organisation o-4nvcat4fsoioh3wqhdjcgw7ere for 30m0s; its approver answers with nfltr access approve r-fu1usmbxgTZH6SOp; this machine's sessions to site-1 present the grant once approved
+[customer-root] $ nfltr access grants
+    request r-fu1usmbxgTZH6SOp: person:owner@o-zccj4cqrgffrrgcgh7dozmn2ti.internal of organisation o-zccj4cqrgffrrgcgh7dozmn2ti (log 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983) asks for machine:site-1/console for 30m0s (TICKET-4821), open until 2026-12-04T13:28:21Z
+   ok: the customer sees who asks (the vendor's organisation), for which service, for how long and why (rows 5, 21)
+[customer-root] $ nfltr access approve r-fu1usmbxgTZH6SOp --yes
+    approve: person:owner@o-zccj4cqrgffrrgcgh7dozmn2ti.internal of organisation o-zccj4cqrgffrrgcgh7dozmn2ti (log 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983) uses machine:site-1/console for 30m0s (TICKET-4821)
+    request r-fu1usmbxgTZH6SOp approved: grant 69ed6c005830a65c3096118bd45e0aa6, person:owner@o-zccj4cqrgffrrgcgh7dozmn2ti.internal may use machine:site-1/console until 2026-12-03T13:58:22Z
+
+== the engineer works on site-1/console
+[eng-1] $ printf 'status\nrestart pump-controller\nstatus\n' | nfltr pipe site-1/console
+    site-1 maintenance console
+    pump-controller: FAULT (stale config)
+    pump-controller: restarted
+    pump-controller: OK
+   ok: on the customer's grant, the engineer's session reaches the one service it names (row 21)
+
+== the customer's record
+[customer-root] $ nfltr access log
+    2026-12-03T13:28:22Z  site-1/console  eng-1 groups support  by grant r-fu1usmbxgTZH6SOp by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal for 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983 (o-zccj4cqrgffrrgcgh7dozmn2ti)  open
+   ok: the customer's machines keep the record: when, the service, who, the grant, its approver, the vendor's organisation (rows 9, 21)
+
+== the customer revokes while the engineer's session is open
+[eng-1] $ nfltr pipe site-1/console      (a session held open)
+[customer-root] $ nfltr access revoke 69ed6c005830a65c3096118bd45e0aa6
+    grant 69ed6c005830a65c3096118bd45e0aa6 revoked: the issuer's next CRL lists it, and serving machines end its sessions when they take it
+   ok: the open session ended 0.2 s after the revoke (bound: 30 s) (rows 6, 21)
+[eng-1] $ echo status | nfltr pipe site-1/console
+   ok: after the revoke, a new session is refused (row 21)
+
+== a grant ends on time: the engineer asks for 20 s, and nobody revokes
+[eng-1] $ nfltr access request site-1/console --org o-4nvcat4fsoioh3wqhdjcgw7ere --for 20s --reason TICKET-4821-followup
+    request r-2cvcx4P2CE1UZQjN: site-1/console of organisation o-4nvcat4fsoioh3wqhdjcgw7ere for 20s; its approver answers with nfltr access approve r-2cvcx4P2CE1UZQjN; this machine's sessions to site-1 present the grant once approved
+[customer-root] $ nfltr access approve r-2cvcx4P2CE1UZQjN --yes
+    approve: person:owner@o-zccj4cqrgffrrgcgh7dozmn2ti.internal of organisation o-zccj4cqrgffrrgcgh7dozmn2ti (log 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983) uses machine:site-1/console for 20s (TICKET-4821-followup)
+    request r-2cvcx4P2CE1UZQjN approved: grant 7330884b3a5d77cf7bda233fe7d4a224, person:owner@o-zccj4cqrgffrrgcgh7dozmn2ti.internal may use machine:site-1/console until 2026-12-03T13:28:43Z
+[eng-1] $ nfltr pipe site-1/console      (a session held open)
+   ok: site-1 ended the open session 20.1 s after the approval of a 20 s grant (row 21b)
+[eng-1] $ echo status | nfltr pipe site-1/console
+   ok: after the grant's end, a new session is refused (row 21b); the 30m grant above ends the same way
+
+== the customer's record, at the end
+[customer-root] $ nfltr access log
+    2026-12-03T13:28:22Z  site-1/console  eng-1 groups support  by grant r-fu1usmbxgTZH6SOp by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal for 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983 (o-zccj4cqrgffrrgcgh7dozmn2ti)  22ms in 38 out 112 closed relayed
+    2026-12-03T13:28:22Z  site-1/console  eng-1 groups support  by grant r-fu1usmbxgTZH6SOp by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal for 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983 (o-zccj4cqrgffrrgcgh7dozmn2ti)  574ms in 7 out 47 revoked relayed
+    2026-12-03T13:28:23Z  site-1/console  eng-1 groups support  by grant r-2cvcx4P2CE1UZQjN by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal for 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983 (o-zccj4cqrgffrrgcgh7dozmn2ti)  19.837s in 7 out 47 expiry relayed
+   ok: three sessions, each with its grant and approver (rows 9, 21)
+
+PASS: vendor-access (own relay)
