@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # vendor-access/demo.sh: a vendor fixes a customer's machine, on the
-# customer's terms. Two organisations on one computer, each machine a
-# directory with its own HOME and nfltr config inside one temp directory
-# (deleted on exit; your own nfltr config is never read):
+# customer's terms. Two organisations, each in a relay account of its own,
+# run from one computer: each machine is a directory with its own HOME and
+# nfltr config inside one temp directory (deleted on exit; your own nfltr
+# config is never read):
 #   customer: its root's machine, and site-1, which shares one service
 #   vendor:   its root's machine, and eng-1, the engineer's
-# Runs the released nfltr (v2.1.105 or newer) against
-#   your own relay  (default: nfltr-relay on 127.0.0.1, started here), or
-#   nfltr.xyz       (VENDOR_ACCESS_RELAY=hosted VENDOR_ACCESS_CODES=DIR,
-#                    see README.md).
+# Runs the released nfltr against
+#   nfltr.xyz       (default: VENDOR_ACCESS_CODES=DIR holds two machine
+#                    codes of each of two accounts, see README.md), or
+#   a relay of your own, with two accounts (VENDOR_ACCESS_RELAY=own:
+#                    nfltr-relay on 127.0.0.1, started here; the test's).
 # Every line marked "ok" is a check this script made (exit 1 if not); the
 # rows it names are those of nfltr's ten-minute demo, which nfltr's own
 # test runs (docs/guides/access-demo.md in github.com/nfltr/nfltr).
@@ -16,7 +18,7 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-MODE="${VENDOR_ACCESS_RELAY:-own}"
+MODE="${VENDOR_ACCESS_RELAY:-hosted}"
 CODES="${VENDOR_ACCESS_CODES:-}"
 FOR="${VENDOR_ACCESS_FOR:-30m}"     # the grant the customer approves
 SHORT="${VENDOR_ACCESS_SHORT:-20}"  # seconds: the grant that is left to end by itself
@@ -113,7 +115,7 @@ ln -s launchctl "${T}/shim/systemctl" && ln -s launchctl "${T}/shim/loginctl"
 
 say "the released nfltr, and the relay"
 show eng-1 nfltr version || die "nfltr version"
-on eng-1 nfltr access request --help 2>&1 | grep -F -- "-org" >/dev/null || die "v2.1.105 or newer is needed for access request --org (nfltr update)"
+on eng-1 nfltr access request --help 2>&1 | grep -F -- "-org" >/dev/null || die "a newer nfltr is needed for access request --org (nfltr update)"
 if [[ "${MODE}" == own ]]; then
 	command -v nfltr-relay >/dev/null || die "nfltr-relay is not on PATH (curl -fsSL https://nfltr.xyz/install.sh | sh -s -- --with relay)"
 	ROOT=admin # your own relay names its first machine admin: here the customer's root's
@@ -122,17 +124,19 @@ if [[ "${MODE}" == own ]]; then
 	PIDS+=("$!")
 	for _ in $(seq 120); do [[ -s "${T}/relay/ports.json" && -s "${T}/relay/admin-enrol-code" ]] && grep -F "TLS certificate SHA-256" "${T}/log/relay.log" >/dev/null && break; sleep 0.5; done
 	[[ -s "${T}/relay/admin-enrol-code" ]] || die "the relay did not start: $(tail -2 "${T}/log/relay.log")"
-	echo "    your own relay, on this computer's loopback address only"
+	echo "    your own relay, on this computer's loopback address only: the customer's account and the vendor's"
 elif [[ "${MODE}" == hosted ]]; then
 	ROOT=customer-root
-	for m in customer-root site-1 vendor-root eng-1; do [[ -s "${CODES}/${m}.code" ]] || die "VENDOR_ACCESS_CODES: no ${m}.code in '${CODES}' (README.md: four Add machine codes of one nfltr.xyz account)"; done
-	echo "    nfltr.xyz"
+	for m in customer-root site-1 vendor-root eng-1; do [[ -s "${CODES}/${m}.code" ]] || die "VENDOR_ACCESS_CODES: no ${m}.code in '${CODES}' (README.md: Add machine codes of two nfltr.xyz accounts, customer-root and site-1 of the customer's, vendor-root and eng-1 of the vendor's; VENDOR_ACCESS_RELAY=own runs a relay of your own instead)"; done
+	echo "    nfltr.xyz: the customer's account and the vendor's"
 else
 	die "VENDOR_ACCESS_RELAY is own or hosted, not '${MODE}'"
 fi
 
-# enrol WHO NAME: the machine's relay identity, by a single-use code read on
-# stdin (never shown): its key is made in its own directory.
+# enrol WHO NAME [ACCOUNT]: the machine's relay identity, by a single-use
+# code read on stdin (never shown): its key is made in its own directory.
+# On your own relay the code is of ACCOUNT, the name of that account's
+# first machine; none: NAME is the first machine of a new account.
 enrol() {
 	printf '[%s] $ %s      (a single-use code on stdin)\n' "$1" "$([[ "${MODE}" == own ]] && echo "nfltr join --code-file -" || echo "nfltr login --machine $2 --code-file -")"
 	if [[ "${MODE}" == hosted ]]; then
@@ -140,7 +144,7 @@ enrol() {
 	elif [[ "$2" == admin ]]; then
 		nfltr-relay machines code --data-dir "${T}/relay" --code-file "${T}/relay/admin-enrol-code" 2>/dev/null | on "$1" nfltr join --code-file - >"${T}/log/enrol-$1.log" 2>&1
 	else
-		nfltr-relay machines code --data-dir "${T}/relay" --name "$2" --account admin 2>/dev/null | on "$1" nfltr join --code-file - >"${T}/log/enrol-$1.log" 2>&1
+		nfltr-relay machines code --data-dir "${T}/relay" --name "$2" ${3:+--account "$3"} 2>/dev/null | on "$1" nfltr join --code-file - >"${T}/log/enrol-$1.log" 2>&1
 	fi
 	[[ "${PIPESTATUS[${#PIPESTATUS[@]} - 1]}" == 0 && -s "${T}/$1/machine.key" ]] || die "$1 did not enrol at the relay: $(tail -1 "${T}/log/enrol-$1.log")"
 }
@@ -158,7 +162,7 @@ say "the customer: an organisation of its own, and one machine that shares one s
 enrol customer-root "${ROOT}"
 typed customer-root 2 nfltr org init --root file --groups site --recovery-out "${T}/customer-root/recovery.key" || die "the customer's nfltr org init"
 served customer-root || die "the customer's issuer does not serve: $(tail -2 "${T}/customer-root/daemon.log")"
-enrol site-1 site-1
+enrol site-1 site-1 "${ROOT}"
 member customer-root site-1 site-1 site
 python3 "${HERE}/console.py" "${T}/console.port" >"${T}/log/console.log" 2>&1 &
 PIDS+=("$!")
@@ -174,15 +178,15 @@ PIDS+=("$!")
 for _ in $(seq 60); do grep -F "agent link connected" "${T}/log/up.log" >/dev/null && break; sleep 1; done
 grep -F "agent link connected" "${T}/log/up.log" >/dev/null || die "site-1's nfltr up did not serve: $(tail -2 "${T}/log/up.log")"
 
-say "the vendor: another organisation, with its own root; eng-1 is its engineer's machine"
+say "the vendor: another organisation in another relay account, with its own root; eng-1 is its engineer's machine"
 enrol vendor-root vendor-root
 typed vendor-root 2 nfltr org init --root file --groups support --recovery-out "${T}/vendor-root/recovery.key" || die "the vendor's nfltr org init"
 served vendor-root || die "the vendor's issuer does not serve: $(tail -2 "${T}/vendor-root/daemon.log")"
-enrol eng-1 eng-1
+enrol eng-1 eng-1 vendor-root
 member vendor-root eng-1 eng-1 support
 CID="$(orgid customer-root)" VID="$(orgid vendor-root)"
 [[ "${CID}" == o-* && "${VID}" == o-* && "${CID}" != "${VID}" ]] || die "two organisation ids expected: customer '${CID}', vendor '${VID}'"
-ok "two organisations: the customer's is ${CID}, the vendor's ${VID}"
+ok "two organisations, each in its own relay account: the customer's is ${CID}, the vendor's ${VID}"
 
 # ask LINE...: eng-1 opens one session to site-1/console, sends the lines, prints the answers.
 ask() { printf '%s\n' "$@" | on eng-1 "${TO[@]}" 30 nfltr pipe site-1/console 2>"${T}/log/pipe.err"; }
@@ -266,5 +270,5 @@ for _ in $(seq 45); do ended "$(on customer-root nfltr access log 2>/dev/null)" 
 show customer-root nfltr access log || die "nfltr access log reports a lost or altered record"
 ended "${OUT}" || die "the record does not hold the three sessions, ended closed, revoked and expiry"
 ok "three sessions, each with its grant, its approver and how it ended (rows 9, 21)"
-[[ "${MODE}" == own ]] || echo "    (nfltr.xyz: the four machines stay in your account; remove them in the dashboard, Fleet)"
+[[ "${MODE}" == own ]] || echo "    (nfltr.xyz: the four machines stay in the two accounts; remove them in each dashboard, Fleet)"
 printf '\nPASS: vendor-access (%s relay)\n' "${MODE}"
