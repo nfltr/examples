@@ -5,7 +5,7 @@ terminal workspace that keeps terminals and coding agents alive in named
 panes; herdr-core (`hc`) runs programs in terminals that stay alive, here
 or on machines it reaches over SSH. Neither is part of nfltr. This example
 uses both unmodified (tested with herdr v0.9.5 and hc 0.1.23, with the
-released nfltr v2.1.102), and their authors have not reviewed it.
+released nfltr v2.1.106), and their authors have not reviewed it.
 
 nfltr decides which machine reaches what, end to end encrypted, and takes
 it back while a session is open. Every service below has `e2ee: true`, so
