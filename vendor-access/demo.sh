@@ -258,8 +258,13 @@ ANS="$(ask status)" && die "the engineer reached site-1/console after the grant 
 ok "after the grant's end, a new session is refused (row 21b); the ${FOR} grant above ends the same way"
 
 say "the customer's record, at the end"
+# ended LOG: LOG holds a session of site-1/console that ended each way. A
+# machine sends its record at most every 30 s (nfltr access help), so
+# the root's log is waited for up to that and an answer's time.
+ended() { local e; for e in closed revoked expiry; do printf '%s\n' "$1" | grep -F "site-1/console" | grep -E " ${e} [a-z]+\$" >/dev/null || return 1; done; }
+for _ in $(seq 45); do ended "$(on customer-root nfltr access log 2>/dev/null)" && break; sleep 1; done
 show customer-root nfltr access log || die "nfltr access log reports a lost or altered record"
-[[ "$(printf '%s\n' "${OUT}" | grep -c -F "site-1/console")" -ge 3 ]] || die "the record holds fewer than the three sessions"
-ok "three sessions, each with its grant and approver (rows 9, 21)"
+ended "${OUT}" || die "the record does not hold the three sessions, ended closed, revoked and expiry"
+ok "three sessions, each with its grant, its approver and how it ended (rows 9, 21)"
 [[ "${MODE}" == own ]] || echo "    (nfltr.xyz: the four machines stay in your account; remove them in the dashboard, Fleet)"
 printf '\nPASS: vendor-access (%s relay)\n' "${MODE}"

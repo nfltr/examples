@@ -51,5 +51,5 @@
 [0.060, "o", "   ok: after the grant's end, a new session is refused (row 21b); the 30m grant above ends the same way\r\n\r\n== the customer's record, at the end\r\n"]
 [0.003, "o", "[customer-root] $ nfltr access log\r\n"]
 [0.015, "o", "    2026-12-03T13:28:22Z  site-1/console  eng-1 groups support  by grant r-fu1usmbxgTZH6SOp by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal for 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983 (o-zccj4cqrgffrrgcgh7dozmn2ti)  22ms in 38 out 112 closed relayed\r\n    2026-12-03T13:28:22Z  site-1/console  eng-1 groups support  by grant r-fu1usmbxgTZH6SOp by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal for 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983 (o-zccj4cqrgffrrgcgh7dozmn2ti)  574ms in 7 out 47 revoked relayed\r\n    2026-12-03T13:28:23Z  site-1/console  eng-1 groups support  by grant r-2cvcx4P2CE1UZQjN by owner@o-4nvcat4fsoioh3wqhdjcgw7ere.internal for 9ecb56c4f160c48c2e9e890126ab6acb94282e773c0294b7b9b8f8777fc7e983 (o-zccj4cqrgffrrgcgh7dozmn2ti)  19.837s in 7 out 47 expiry relayed\r\n"]
-[0.004, "o", "   ok: three sessions, each with its grant and approver (rows 9, 21)\r\n\r\nPASS: vendor-access (own relay)\r\n"]
+[0.004, "o", "   ok: three sessions, each with its grant, its approver and how it ended (rows 9, 21)\r\n\r\nPASS: vendor-access (own relay)\r\n"]
 [2.024, "x", "0"]

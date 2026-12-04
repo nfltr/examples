@@ -65,7 +65,7 @@ processes.
 | With no grant, the engineer's session is refused | 4, 21 |
 | The customer sees the request: the vendor's organisation, the service, the duration, the reason | 5, 21 |
 | On the customer's grant, the engineer's session reaches the service | 21 |
-| The customer's record names the time, the service, the machine, the grant, its approver and the vendor's organisation | 9, 21 |
+| The customer's record names the time, the service, the machine, the grant, its approver, the vendor's organisation and how the session ended | 9, 21 |
 | The customer's revoke ends the open session within 30 s; a new one is refused | 6, 21 |
 | A grant's end ends the open session within 30 s of it; a new one is refused | 21b |
 
@@ -137,6 +137,8 @@ operating system gives any local user.
 - **The record is of sessions.** It names who, when, which service, the
   grant, its approver, the bytes each way and how the session ended. It
   does not hold what was typed or done inside a session.
+  A machine sends it to the root at most every 30 s, so a session
+  shows in `nfltr access log` up to 30 s after it opens or ends.
 - **A revoke takes the time the serving machine needs to learn of it.**
   The script measures it and fails above 30 s. A relay that withholds the
   revocation delays it; the
