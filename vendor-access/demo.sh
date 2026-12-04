@@ -262,6 +262,10 @@ ANS="$(ask status)" && die "the engineer reached site-1/console after the grant 
 ok "after the grant's end, a new session is refused (row 21b); the ${FOR} grant above ends the same way"
 
 say "the customer's record, at the end"
+# site-1 posts its record at most once every 30 s: wait up to 45 s for the
+# last session's line before showing the log.
+T1="$(now)"
+while within "$(since "${T1}")" 45 && [[ "$(on customer-root nfltr access log 2>/dev/null | grep -c -F "site-1/console")" -lt 3 ]]; do sleep 1; done
 show customer-root nfltr access log || die "nfltr access log reports a lost or altered record"
 [[ "$(printf '%s\n' "${OUT}" | grep -c -F "site-1/console")" -ge 3 ]] || die "the record holds fewer than the three sessions"
 ok "three sessions, each with its grant and approver (rows 9, 21)"
