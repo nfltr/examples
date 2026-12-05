@@ -4,15 +4,16 @@ Your product runs on a machine at your customer's site, and something on
 it needs your engineer. This example runs that visit from start to end,
 from one computer, with the released `nfltr`:
 
-> Status, 2026-12-04: two relay accounts need an `nfltr` with
-> `nfltr access request --org` and a relay that admits another account's
-> request. Neither is released yet. `transcript.txt` and `demo.cast` are
-> one run of this script on a relay of your own with two accounts
-> (`VENDOR_ACCESS_RELAY=own`), with `nfltr` and `nfltr-relay` built from
-> the branches that carry the change (the `nfltr version` line names the
-> build): every check passed. With the released binaries
-> `make vendor-access` fails at the engineer's request until that
-> release, and the run on nfltr.xyz has not been made.
+> Status, 2026-12-05: `nfltr` and `nfltr-relay` v2.1.109 are the first
+> release with two relay accounts (`nfltr access request --org`, a relay
+> that admits another account's request). On v2.1.109, on a relay of your
+> own with two accounts (`VENDOR_ACCESS_RELAY=own`), every check passes up
+> to the customer's record, which names the session the customer revoked
+> `closed`, not `revoked`: `make vendor-access` fails there until that is
+> fixed. `transcript.txt` and `demo.cast` are one earlier run, with
+> `nfltr` and `nfltr-relay` built from the branches that carried the
+> change (2026-12-03), from before the record's check of how each session
+> ended. The run on nfltr.xyz has not been made.
 
 1. Two organisations, each with its own root key and its own relay
    account: the customer's and the vendor's. Neither holds a key of the
